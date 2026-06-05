@@ -11,13 +11,15 @@
     "main": "webapp/index.html",
     "devDependencies": {
         "@sap-ux/eslint-plugin-fiori-tools": "^0.2",
-        "@sap/ux-ui5-tooling": "1",
-        "@ui5/cli": "^3.0.0",
+        "@sap/ux-ui5-tooling": "^1.25.0",
+        "@ui5/cli": "^4.0.55",
         "@ui5/linter": "latest"
     },
     "scripts": {
-        "start": "fiori run --open index.html",
-        "build": "ui5 build --config=ui5.yaml --clean-dest --dest ../dist/lifeledgerui1",
+        "start": "ui5 serve --open index.html",
+        "build": "ui5 build --clean-dest --dest dist",
+        "start_oth": "fiori run --open index.html",
+        "build_oth": "ui5 build --config=ui5.yaml --clean-dest --dest ../dist/lifeledgerui1",
         "ui5lint": "ui5lint",
         "lint": "eslint ./",
         "qunit": "fiori run --open test/unitTests.qunit.html",
