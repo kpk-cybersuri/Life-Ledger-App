@@ -24,11 +24,14 @@ class ExpenseCreate(BaseModel):
 
 
 class LectureCreate(BaseModel):
+    lecture_id: Optional[int] = None
+
     subject_id: Optional[int] = None
-    lecture_title: str
+    lecture_title: Optional[str] = None
     source_platform: Optional[str] = None
     lecture_url: Optional[str] = None
     total_duration_minutes: Optional[int] = Field(default=None, ge=0)
+
     watched_minutes: Optional[int] = Field(default=None, ge=0)
     progress_percent: Optional[Decimal] = Field(default=None, ge=0, le=100)
     completed_today: bool = False

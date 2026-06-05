@@ -12,6 +12,8 @@ from jose import JWTError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError
 
+from fastapi import Query
+
 from app.security import (
     hash_password,
     verify_password,
@@ -39,7 +41,8 @@ from app.schemas import (
     DailyEntryListItem,
     LookupItem,
     TokenResponse,
-    RegisterRequest    
+    RegisterRequest,
+    LectureCreate
 )
 
 app = FastAPI(title="LifeLedger API")
@@ -298,15 +301,62 @@ def create_daily_entry(
         db.add(db_expense)
 
     for lecture in payload.lectures:
-        db_lecture = StudyLecture(
-            subject_id=lecture.subject_id,
-            lecture_title=lecture.lecture_title,
-            source_platform=lecture.source_platform,
-            lecture_url=lecture.lecture_url,
-            total_duration_minutes=lecture.total_duration_minutes
-        )
-        db.add(db_lecture)
-        db.flush()
+        db_lecture = None
+
+        # Case 1: Existing lecture selected from frontend
+        if lecture.lecture_id:
+            db_lecture = (
+                db.query(StudyLecture)
+                .filter(
+                    StudyLecture.lecture_id == lecture.lecture_id,
+                    StudyLecture.user_id == current_user.user_id,
+                    StudyLecture.is_active == True
+                )
+                .first()
+            )
+
+            if not db_lecture:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Lecture ID {lecture.lecture_id} not found for current user"
+                )
+
+        # Case 2: New lecture entered in form
+        else:
+            if not lecture.lecture_title:
+                raise HTTPException(
+                    status_code=400,
+                    detail="lecture_title is required when lecture_id is not provided"
+                )
+
+            db_lecture = (
+                db.query(StudyLecture)
+                .filter(
+                    StudyLecture.user_id == current_user.user_id,
+                    StudyLecture.lecture_title == lecture.lecture_title,
+                    StudyLecture.source_platform == lecture.source_platform
+                )
+                .first()
+            )
+
+            if not db_lecture:
+                db_lecture = StudyLecture(
+                    user_id=current_user.user_id,
+                    subject_id=lecture.subject_id,
+                    lecture_title=lecture.lecture_title,
+                    source_platform=lecture.source_platform,
+                    lecture_url=lecture.lecture_url,
+                    total_duration_minutes=lecture.total_duration_minutes
+                )
+                db.add(db_lecture)
+                db.flush()
+
+        # Extra Validation:
+        if lecture.watched_minutes is None and lecture.progress_percent is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Either watched_minutes or progress_percent is required for lecture log"
+            )
 
         db_lecture_log = DailyLectureLog(
             entry_id=daily_entry.entry_id,
@@ -392,3 +442,76 @@ def list_daily_entries(
     )
 
     return rows
+
+
+@app.post("/lectures")
+def create_lecture(
+    payload: LectureCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if not payload.lecture_title:
+        raise HTTPException(
+            status_code=400, detail="lecture_title is required")
+
+    existing_lecture = (
+        db.query(StudyLecture)
+        .filter(
+            StudyLecture.user_id == current_user.user_id,
+            StudyLecture.lecture_title == payload.lecture_title,
+            StudyLecture.source_platform == payload.source_platform
+        )
+        .first()
+    )
+
+    if existing_lecture:
+        return {
+            "message": "Lecture already exists",
+            "lecture_id": existing_lecture.lecture_id
+        }
+
+    lecture = StudyLecture(
+        user_id=current_user.user_id,
+        subject_id=payload.subject_id,
+        lecture_title=payload.lecture_title,
+        source_platform=payload.source_platform,
+        lecture_url=payload.lecture_url,
+        total_duration_minutes=payload.total_duration_minutes
+    )
+
+    db.add(lecture)
+    db.commit()
+    db.refresh(lecture)
+
+    return {
+        "message": "Lecture created successfully",
+        "lecture_id": lecture.lecture_id
+    }
+
+
+@app.get("/lectures")
+def list_lectures(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    lectures = (
+        db.query(StudyLecture)
+        .filter(
+            StudyLecture.user_id == current_user.user_id,
+            StudyLecture.is_active == True
+        )
+        .order_by(StudyLecture.created_at.desc())
+        .all()
+    )
+
+    return [
+        {
+            "lecture_id": lecture.lecture_id,
+            "subject_id": lecture.subject_id,
+            "lecture_title": lecture.lecture_title,
+            "source_platform": lecture.source_platform,
+            "lecture_url": lecture.lecture_url,
+            "total_duration_minutes": lecture.total_duration_minutes
+        }
+        for lecture in lectures
+    ]
