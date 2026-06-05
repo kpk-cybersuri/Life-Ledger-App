@@ -150,7 +150,10 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @app.get("/lookups/locations", response_model=list[LookupItem])
-def get_locations(db: Session = Depends(get_db)):
+def get_locations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     rows = db.query(Location).filter(Location.is_active == True).all()
 
     return [
@@ -160,7 +163,10 @@ def get_locations(db: Session = Depends(get_db)):
 
 
 @app.get("/lookups/expense-categories", response_model=list[LookupItem])
-def get_expense_categories(db: Session = Depends(get_db)):
+def get_expense_categories(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     rows = db.query(ExpenseCategory).filter(
         ExpenseCategory.is_active == True).all()
 
@@ -171,7 +177,10 @@ def get_expense_categories(db: Session = Depends(get_db)):
 
 
 @app.get("/lookups/study-subjects", response_model=list[LookupItem])
-def get_study_subjects(db: Session = Depends(get_db)):
+def get_study_subjects(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     rows = db.query(StudySubject).filter(StudySubject.is_active == True).all()
 
     return [
@@ -181,7 +190,10 @@ def get_study_subjects(db: Session = Depends(get_db)):
 
 
 @app.get("/lookups/coding-platforms", response_model=list[LookupItem])
-def get_coding_platforms(db: Session = Depends(get_db)):
+def get_coding_platforms(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     rows = db.query(CodingPlatform).filter(
         CodingPlatform.is_active == True).all()
 
@@ -192,13 +204,17 @@ def get_coding_platforms(db: Session = Depends(get_db)):
 
 
 @app.get("/daily-entries/today")
-def get_today_entry(db: Session = Depends(get_db)):
+def get_today_entry(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+
     today = date.today()
 
     entry = (
         db.query(DailyEntry)
         .filter(
-            DailyEntry.user_id == CURRENT_USER_ID,
+            DailyEntry.user_id == current_user.user_id,
             DailyEntry.entry_date == today
         )
         .first()
@@ -218,11 +234,15 @@ def get_today_entry(db: Session = Depends(get_db)):
 
 
 @app.post("/daily-entries")
-def create_daily_entry(payload: DailyEntryCreate, db: Session = Depends(get_db)):
+def create_daily_entry(
+    payload: DailyEntryCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     existing_entry = (
         db.query(DailyEntry)
         .filter(
-            DailyEntry.user_id == CURRENT_USER_ID,
+            DailyEntry.user_id == current_user.user_id,
             DailyEntry.entry_date == payload.entry_date
         )
         .first()
@@ -239,7 +259,7 @@ def create_daily_entry(payload: DailyEntryCreate, db: Session = Depends(get_db))
     ) if payload.expenses else Decimal("0.00")
 
     daily_entry = DailyEntry(
-        user_id=CURRENT_USER_ID,
+        user_id=current_user.user_id,
         entry_date=payload.entry_date,
         wake_up_time=payload.wake_up_time,
         gym_done=payload.gym_done,
@@ -311,7 +331,10 @@ def create_daily_entry(payload: DailyEntryCreate, db: Session = Depends(get_db))
 
 
 @app.get("/daily-entries", response_model=list[DailyEntryListItem])
-def list_daily_entries(db: Session = Depends(get_db)):
+def list_daily_entries(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     rows = (
         db.query(
             DailyEntry.entry_id,
@@ -338,7 +361,7 @@ def list_daily_entries(db: Session = Depends(get_db)):
         .outerjoin(Location, DailyEntry.primary_location_id == Location.location_id)
         .outerjoin(DailyLectureLog, DailyEntry.entry_id == DailyLectureLog.entry_id)
         .outerjoin(CodingProblem, DailyEntry.entry_id == CodingProblem.entry_id)
-        .filter(DailyEntry.user_id == CURRENT_USER_ID)
+        .filter(DailyEntry.user_id == current_user.user_id)
         .group_by(
             DailyEntry.entry_id,
             DailyEntry.entry_date,
