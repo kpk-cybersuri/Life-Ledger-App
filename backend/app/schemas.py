@@ -1,0 +1,92 @@
+from datetime import date, time, datetime
+from decimal import Decimal
+from typing import Optional, List
+
+from pydantic import BaseModel, Field
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class LoginResponse(BaseModel):
+    message: str
+    user_id: int
+    username: str
+
+
+class ExpenseCreate(BaseModel):
+    expense_category_id: Optional[int] = None
+    amount: Decimal = Field(ge=0)
+    description: Optional[str] = None
+    spent_at: Optional[time] = None
+
+
+class LectureCreate(BaseModel):
+    subject_id: Optional[int] = None
+    lecture_title: str
+    source_platform: Optional[str] = None
+    lecture_url: Optional[str] = None
+    total_duration_minutes: Optional[int] = Field(default=None, ge=0)
+    watched_minutes: Optional[int] = Field(default=None, ge=0)
+    progress_percent: Optional[Decimal] = Field(default=None, ge=0, le=100)
+    completed_today: bool = False
+    notes: Optional[str] = None
+
+
+class CodingProblemCreate(BaseModel):
+    platform_id: Optional[int] = None
+    problem_name: str
+    problem_url: Optional[str] = None
+    difficulty: str = "UNKNOWN"
+    topic: Optional[str] = None
+    solved: bool = True
+    notes: Optional[str] = None
+
+
+class DailyEntryCreate(BaseModel):
+    entry_date: date
+    wake_up_time: Optional[time] = None
+    gym_done: bool = False
+    primary_location_id: Optional[int] = None
+    prayer_rounds: int = Field(default=0, ge=0)
+    masturbation_count: int = Field(default=0, ge=0)
+    screen_time_minutes: Optional[int] = Field(default=None, ge=0)
+    short_video_minutes: Optional[int] = Field(default=None, ge=0)
+    short_video_count_estimate: Optional[int] = Field(default=None, ge=0)
+    diet_notes: Optional[str] = None
+    office_work_notes: Optional[str] = None
+    general_notes: Optional[str] = None
+
+    expenses: List[ExpenseCreate] = []
+    lectures: List[LectureCreate] = []
+    coding_problems: List[CodingProblemCreate] = []
+
+
+class DailyEntryListItem(BaseModel):
+    entry_id: int
+    entry_date: date
+    wake_up_time: Optional[time]
+    gym_done: bool
+    primary_location: Optional[str]
+    prayer_rounds: int
+    masturbation_count: int
+    screen_time_minutes: Optional[int]
+    short_video_minutes: Optional[int]
+    short_video_count_estimate: Optional[int]
+    total_expense_amount: Decimal
+    lecture_log_count: int
+    total_lecture_minutes: int
+    coding_problem_count: int
+    diet_notes: Optional[str]
+    office_work_notes: Optional[str]
+    general_notes: Optional[str]
+
+    class Config:
+        from_attributes = True
+
+
+class LookupItem(BaseModel):
+    id: int
+    name: str

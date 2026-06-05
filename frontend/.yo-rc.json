@@ -1,0 +1,16 @@
+{
+  "generator-ui5-project": {
+    "namespaceUI5": "com.lifeledger.app",
+    "projectName": "lifeledgerui",
+    "uimoduleName": "lifeledgerui1",
+    "enableFPM": false,
+    "platform": "Static webserver",
+    "ui5Libs": "Content delivery network (OpenUI5)",
+    "newDir": false,
+    "initRepo": true,
+    "projectId": "com.lifeledger.app.lifeledgerui",
+    "uimodules": [
+      "lifeledgerui1"
+    ]
+  }
+}

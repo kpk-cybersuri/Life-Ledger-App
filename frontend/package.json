@@ -1,0 +1,17 @@
+{
+    "name": "com.lifeledger.app.lifeledgerui",
+    "scripts": {
+        "build": "mbt build --mtar com.lifeledger.app.lifeledgerui.mtar",
+        "build:workspaces": "npm run build --workspaces --if-present",
+        "deploy": "cf deploy mta_archives/com.lifeledger.app.lifeledgerui.mtar --retries 0",
+        "lint": "npm run lint --workspaces --if-present",
+        "ui5lint": "npm run ui5lint --workspaces --if-present",
+        "start:lifeledgerui1": "npm start --workspace lifeledgerui1"
+    },
+    "dependencies": {
+        "mbt": "^1"
+    },
+    "workspaces": [
+        "lifeledgerui1"
+    ]
+}

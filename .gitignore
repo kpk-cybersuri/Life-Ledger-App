@@ -1,0 +1,57 @@
+# ==========================================
+# OS & IDE Basics (Global Ignored Files)
+# ==========================================
+.DS_Store
+Thumbs.db
+*.local
+.vscode/
+.idea/
+
+# ==========================================
+# Backend: Python & FastAPI
+# ==========================================
+# Virtual Environments (Catches .venv at any depth)
+**/.venv/
+**/env/
+**/venv/
+
+# Python bytecode & cache
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+
+# Environment variables & secrets
+**/.env
+**/secrets.json
+
+# Testing & Coverage
+**/.pytest_cache/
+**/htmlcov/
+**/.coverage
+
+# ==========================================
+# Frontend: SAP UI5, Node.js & MTA Builds
+# ==========================================
+# Heavy Dependencies (Catches node_modules anywhere in frontend)
+**/node_modules/
+**/jspm_packages/
+
+# UI5 & MTA Build Deployment Outputs
+**/dist/
+**/resources/
+**/.scp/
+**/Makefile*.mta
+**/mta_archives/
+**/mta-*/
+**/archive.zip
+**/.*_mta_build_tmp/
+
+# Logs
+*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# UI5 / OpenUI5 Tooling Caches
+**/.ui5/
+**/.anchor/
