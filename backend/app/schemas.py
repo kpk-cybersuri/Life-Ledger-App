@@ -90,3 +90,16 @@ class DailyEntryListItem(BaseModel):
 class LookupItem(BaseModel):
     id: int
     name: str
+
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    display_name: Optional[str] = None
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+    user_id: int
+    username: str

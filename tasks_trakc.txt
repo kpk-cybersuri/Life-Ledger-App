@@ -1,0 +1,9 @@
+
+3. Update main.py auth functions
+4. Protect APIs using current_user dependency
+5. Run ALTER TABLE for study_lectures.user_id
+6. Update StudyLecture model
+7. Replace lecture loop logic
+8. Add GET /lectures
+9. Register new user using /auth/register
+10. Test protected APIs with Bearer token

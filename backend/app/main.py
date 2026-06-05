@@ -6,6 +6,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from jose import JWTError
+
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from jose import JWTError
+
 from app.database import get_db
 from app.models import (
     User,
@@ -37,10 +43,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+security_scheme = HTTPBearer()
 
-# Temporary simple user logic.
-# Later replace with password_hash verification + JWT.
-CURRENT_USER_ID = 1
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security_scheme),
+    db: Session = Depends(get_db)
+) -> User:
+    token = credentials.credentials
+
+    try:
+        payload = decode_access_token(token)
+        user_id = payload.get("user_id")
+
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    user = db.query(User).filter(
+        User.user_id == user_id,
+        User.is_active == True
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=401, detail="User not found or inactive")
+
+    return user
 
 
 @app.get("/")
@@ -57,20 +88,62 @@ def db_health(db: Session = Depends(get_db)):
     }
 
 
-@app.post("/auth/login", response_model=LoginResponse)
+@app.post("/auth/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == payload.username).first()
 
     if not user:
-        raise HTTPException(status_code=401, detail="Invalid username or password")
+        raise HTTPException(
+            status_code=401, detail="Invalid username or password")
 
-    # Temporary MVP password check.
-    # For now, password_hash column may contain plain text like 'admin123'.
-    if user.password_hash != payload.password:
-        raise HTTPException(status_code=401, detail="Invalid username or password")
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=401, detail="Invalid username or password")
 
-    return LoginResponse(
-        message="Login successful",
+    token = create_access_token(
+        data={
+            "user_id": user.user_id,
+            "username": user.username
+        }
+    )
+
+    return TokenResponse(
+        access_token=token,
+        token_type="bearer",
+        user_id=user.user_id,
+        username=user.username
+    )
+
+
+@app.post("/auth/register", response_model=TokenResponse)
+def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+    existing_user = db.query(User).filter(
+        User.username == payload.username).first()
+
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username already exists")
+
+    user = User(
+        username=payload.username,
+        password_hash=hash_password(payload.password),
+        display_name=payload.display_name,
+        is_active=True
+    )
+
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    token = create_access_token(
+        data={
+            "user_id": user.user_id,
+            "username": user.username
+        }
+    )
+
+    return TokenResponse(
+        access_token=token,
+        token_type="bearer",
         user_id=user.user_id,
         username=user.username
     )
@@ -88,7 +161,8 @@ def get_locations(db: Session = Depends(get_db)):
 
 @app.get("/lookups/expense-categories", response_model=list[LookupItem])
 def get_expense_categories(db: Session = Depends(get_db)):
-    rows = db.query(ExpenseCategory).filter(ExpenseCategory.is_active == True).all()
+    rows = db.query(ExpenseCategory).filter(
+        ExpenseCategory.is_active == True).all()
 
     return [
         LookupItem(id=row.expense_category_id, name=row.category_name)
@@ -108,7 +182,8 @@ def get_study_subjects(db: Session = Depends(get_db)):
 
 @app.get("/lookups/coding-platforms", response_model=list[LookupItem])
 def get_coding_platforms(db: Session = Depends(get_db)):
-    rows = db.query(CodingPlatform).filter(CodingPlatform.is_active == True).all()
+    rows = db.query(CodingPlatform).filter(
+        CodingPlatform.is_active == True).all()
 
     return [
         LookupItem(id=row.platform_id, name=row.platform_name)
@@ -250,9 +325,12 @@ def list_daily_entries(db: Session = Depends(get_db)):
             DailyEntry.short_video_minutes,
             DailyEntry.short_video_count_estimate,
             DailyEntry.total_expense_amount,
-            func.count(func.distinct(DailyLectureLog.lecture_log_id)).label("lecture_log_count"),
-            func.coalesce(func.sum(DailyLectureLog.watched_minutes), 0).label("total_lecture_minutes"),
-            func.count(func.distinct(CodingProblem.coding_problem_id)).label("coding_problem_count"),
+            func.count(func.distinct(DailyLectureLog.lecture_log_id)
+                       ).label("lecture_log_count"),
+            func.coalesce(func.sum(DailyLectureLog.watched_minutes), 0).label(
+                "total_lecture_minutes"),
+            func.count(func.distinct(CodingProblem.coding_problem_id)).label(
+                "coding_problem_count"),
             DailyEntry.diet_notes,
             DailyEntry.office_work_notes,
             DailyEntry.general_notes
