@@ -12,6 +12,13 @@ from jose import JWTError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError
 
+from app.security import (
+    hash_password,
+    verify_password,
+    create_access_token,
+    decode_access_token
+)
+
 from app.database import get_db
 from app.models import (
     User,
@@ -30,7 +37,9 @@ from app.schemas import (
     LoginResponse,
     DailyEntryCreate,
     DailyEntryListItem,
-    LookupItem
+    LookupItem,
+    TokenResponse,
+    RegisterRequest    
 )
 
 app = FastAPI(title="LifeLedger API")
