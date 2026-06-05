@@ -91,6 +91,15 @@ def root():
     return {"message": "LifeLedger API running"}
 
 
+@app.get("/auth/me")
+def get_me(current_user: User = Depends(get_current_user)):
+    return {
+        "user_id": current_user.user_id,
+        "username": current_user.username,
+        "display_name": current_user.display_name
+    }
+
+
 @app.get("/health/db")
 def db_health(db: Session = Depends(get_db)):
     result = db.execute(func.now().select()).scalar()
