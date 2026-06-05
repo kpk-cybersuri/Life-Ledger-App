@@ -74,6 +74,16 @@
                     "name": "Login",
                     "pattern": "",
                     "target": "Login"
+                },
+                {
+                    "name": "DailyEntryForm",
+                    "pattern": "daily-entry-form",
+                    "target": "DailyEntryForm"
+                },
+                {
+                    "name": "DailyEntryList",
+                    "pattern": "daily-entry-list",
+                    "target": "DailyEntryList"
                 }
             ],
             "targets": {
@@ -81,6 +91,18 @@
                     "viewType": "XML",
                     "viewName": "Login",
                     "viewId": "Login",
+                    "transition": "slide"
+                },
+                "DailyEntryForm": {
+                    "viewType": "XML",
+                    "viewName": "DailyEntryForm",
+                    "viewId": "DailyEntryForm",
+                    "transition": "slide"
+                },
+                "DailyEntryList": {
+                    "viewType": "XML",
+                    "viewName": "DailyEntryList",
+                    "viewId": "DailyEntryList",
                     "transition": "slide"
                 }
             },

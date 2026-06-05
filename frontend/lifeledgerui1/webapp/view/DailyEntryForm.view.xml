@@ -1,0 +1,21 @@
+<mvc:View
+    controllerName="lifeledgerui1.controller.DailyEntryForm"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page title="Create Daily Entry">
+        <content>
+            <VBox class="sapUiMediumMargin">
+                <Title text="Daily Entry Form Page" level="H2" />
+                <Text text="Today no entry exists. Form will be built here in the next phase." />
+
+                <Button
+                    text="Go to List Page"
+                    type="Transparent"
+                    class="sapUiMediumMarginTop"
+                    press=".onGoToList" />
+            </VBox>
+        </content>
+    </Page>
+
+</mvc:View>

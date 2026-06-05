@@ -1,0 +1,21 @@
+<mvc:View
+    controllerName="lifeledgerui1.controller.DailyEntryList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page title="Daily Entry List">
+        <content>
+            <VBox class="sapUiMediumMargin">
+                <Title text="Daily Entry List Page" level="H2" />
+                <Text text="Your previous journal entries will be shown here in the next phase." />
+
+                <Button
+                    text="Logout"
+                    type="Reject"
+                    class="sapUiMediumMarginTop"
+                    press=".onLogout" />
+            </VBox>
+        </content>
+    </Page>
+
+</mvc:View>
