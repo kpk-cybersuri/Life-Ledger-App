@@ -1,6 +1,7 @@
 from datetime import date, time, datetime
 from decimal import Decimal
 from typing import Optional, List
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -42,7 +43,7 @@ class CodingProblemCreate(BaseModel):
     platform_id: Optional[int] = None
     problem_name: str
     problem_url: Optional[str] = None
-    difficulty: str = "UNKNOWN"
+    difficulty: Literal["EASY", "MEDIUM", "HARD", "UNKNOWN"] = "UNKNOWN"
     topic: Optional[str] = None
     solved: bool = True
     notes: Optional[str] = None
@@ -62,9 +63,9 @@ class DailyEntryCreate(BaseModel):
     office_work_notes: Optional[str] = None
     general_notes: Optional[str] = None
 
-    expenses: List[ExpenseCreate] = []
-    lectures: List[LectureCreate] = []
-    coding_problems: List[CodingProblemCreate] = []
+    expenses: List[ExpenseCreate] = Field(default_factory=list)
+    lectures: List[LectureCreate] = Field(default_factory=list)
+    coding_problems: List[CodingProblemCreate] = Field(default_factory=list)
 
 
 class DailyEntryListItem(BaseModel):

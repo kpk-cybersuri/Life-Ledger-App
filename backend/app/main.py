@@ -381,7 +381,17 @@ def create_daily_entry(
         )
         db.add(db_problem)
 
-    db.commit()
+    try:
+        db.commit()
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to create daily entry: {str(e)}"
+        )
 
     return {
         "message": "Daily entry created successfully",
