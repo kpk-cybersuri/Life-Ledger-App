@@ -1,0 +1,45 @@
+<mvc:View
+    controllerName="lifeledgerui1.controller.Login"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page title="LifeLedger Login">
+        <content>
+            <VBox
+                width="100%"
+                alignItems="Center"
+                justifyContent="Center"
+                class="sapUiMediumMarginTop">
+
+                <Panel
+                    headerText="Login"
+                    width="400px"
+                    class="sapUiResponsiveMargin">
+
+                    <VBox class="sapUiSmallMargin">
+                        <Label text="Username" />
+                        <Input
+                            id="usernameInput"
+                            placeholder="Enter username" />
+
+                        <Label
+                            text="Password"
+                            class="sapUiSmallMarginTop" />
+                        <Input
+                            id="passwordInput"
+                            type="Password"
+                            placeholder="Enter password" />
+
+                        <Button
+                            text="Login"
+                            type="Emphasized"
+                            width="100%"
+                            class="sapUiMediumMarginTop"
+                            press=".onLogin" />
+                    </VBox>
+
+                </Panel>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

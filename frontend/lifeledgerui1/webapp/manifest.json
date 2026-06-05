@@ -71,6 +71,21 @@
             },
             "routes": [
                 {
+                    "name": "Login",
+                    "pattern": "",
+                    "target": "Login"
+                }
+            ],
+            "targets": {
+                "Login": {
+                    "viewType": "XML",
+                    "viewName": "Login",
+                    "viewId": "Login",
+                    "transition": "slide"
+                }
+            },
+            "routes_joke": [
+                {
                     "name": "RouteMainView",
                     "pattern": ":?query:",
                     "target": [
@@ -78,7 +93,7 @@
                     ]
                 }
             ],
-            "targets": {
+            "targets_joke": {
                 "TargetMainView": {
                     "viewType": "XML",
                     "transition": "slide",
