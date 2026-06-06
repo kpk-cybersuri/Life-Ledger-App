@@ -1,0 +1,143 @@
+<mvc:View controllerName="lifeledgerui1.controller.DailyEntryForm"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page title="Create Daily Entry">
+        <content>
+            <VBox class="sapUiMediumMargin" width="100%">
+
+                <Title text="Basic Day Info" level="H2" />
+
+                <Label text="Entry Date" />
+                <DatePicker value="{form>/entry_date}" valueFormat="yyyy-MM-dd" displayFormat="medium" width="300px" />
+
+                <Label text="Wake Up Time" class="sapUiSmallMarginTop" />
+                <TimePicker value="{form>/wake_up_time}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" />
+
+                <CheckBox text="Gym Done" selected="{form>/gym_done}" class="sapUiSmallMarginTop" />
+
+                <Label text="Primary Location" class="sapUiSmallMarginTop" />
+                <Select selectedKey="{form>/primary_location_id}" width="300px" items="{lookup>/locations}">
+                    <core:Item key="{lookup>id}" text="{lookup>name}" />
+                </Select>
+
+                <Title text="Lifestyle" level="H2" class="sapUiLargeMarginTop" />
+
+                <Label text="Prayer Rounds" />
+                <Input value="{form>/prayer_rounds}" type="Number" width="300px" />
+
+                <Label text="Masturbation Count" class="sapUiSmallMarginTop" />
+                <Input value="{form>/masturbation_count}" type="Number" width="300px" />
+
+                <Label text="Screen Time Minutes" class="sapUiSmallMarginTop" />
+                <Input value="{form>/screen_time_minutes}" type="Number" width="300px" />
+
+                <Label text="Short Video Minutes" class="sapUiSmallMarginTop" />
+                <Input value="{form>/short_video_minutes}" type="Number" width="300px" />
+
+                <Label text="Short Video Count Estimate" class="sapUiSmallMarginTop" />
+                <Input value="{form>/short_video_count_estimate}" type="Number" width="300px" />
+
+                <Title text="Expense" level="H2" class="sapUiLargeMarginTop" />
+
+                <Label text="Expense Category" />
+                <Select selectedKey="{form>/expense/expense_category_id}" width="300px" items="{lookup>/expenseCategories}">
+                    <core:Item key="{lookup>id}" text="{lookup>name}" />
+                </Select>
+
+                <Label text="Expense Amount" class="sapUiSmallMarginTop" />
+                <Input value="{form>/expense/amount}" type="Number" width="300px" />
+
+                <Label text="Expense Description" class="sapUiSmallMarginTop" />
+                <Input value="{form>/expense/description}" width="500px" />
+
+                <Label text="Spent At" class="sapUiSmallMarginTop" />
+                <TimePicker value="{form>/expense/spent_at}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" />
+
+                <Title text="Lecture" level="H2" class="sapUiLargeMarginTop" />
+
+                <Label text="Existing Lecture Optional" />
+                <Select selectedKey="{form>/lecture/lecture_id}" width="500px" items="{lookup>/lectures}">
+                    <core:Item key="{lookup>lecture_id}" text="{lookup>lecture_title}" />
+                </Select>
+
+                <Label text="New Lecture Title - if not selecting existing lecture" class="sapUiSmallMarginTop" />
+                <Input value="{form>/lecture/lecture_title}" width="500px" />
+
+                <Label text="Subject" class="sapUiSmallMarginTop" />
+                <Select selectedKey="{form>/lecture/subject_id}" width="300px" items="{lookup>/studySubjects}">
+                    <core:Item key="{lookup>id}" text="{lookup>name}" />
+                </Select>
+
+                <Label text="Source Platform" class="sapUiSmallMarginTop" />
+                <Input value="{form>/lecture/source_platform}" width="300px" placeholder="YouTube / Udemy / Other" />
+
+                <Label text="Lecture URL" class="sapUiSmallMarginTop" />
+                <Input value="{form>/lecture/lecture_url}" width="500px" />
+
+                <Label text="Total Duration Minutes" class="sapUiSmallMarginTop" />
+                <Input value="{form>/lecture/total_duration_minutes}" type="Number" width="300px" />
+
+                <Label text="Watched Minutes Today" class="sapUiSmallMarginTop" />
+                <Input value="{form>/lecture/watched_minutes}" type="Number" width="300px" />
+
+                <Label text="Progress Percent" class="sapUiSmallMarginTop" />
+                <Input value="{form>/lecture/progress_percent}" type="Number" width="300px" />
+
+                <CheckBox text="Completed Today" selected="{form>/lecture/completed_today}" class="sapUiSmallMarginTop" />
+
+                <Label text="Lecture Notes" class="sapUiSmallMarginTop" />
+                <TextArea value="{form>/lecture/notes}" rows="3" width="600px" />
+
+                <Title text="Coding Problem" level="H2" class="sapUiLargeMarginTop" />
+
+                <Label text="Coding Platform" />
+                <Select selectedKey="{form>/coding/platform_id}" width="300px" items="{lookup>/codingPlatforms}">
+                    <core:Item key="{lookup>id}" text="{lookup>name}" />
+                </Select>
+
+                <Label text="Problem Name" class="sapUiSmallMarginTop" />
+                <Input value="{form>/coding/problem_name}" width="500px" />
+
+                <Label text="Problem URL" class="sapUiSmallMarginTop" />
+                <Input value="{form>/coding/problem_url}" width="500px" />
+
+                <Label text="Difficulty" class="sapUiSmallMarginTop" />
+                <Select selectedKey="{form>/coding/difficulty}" width="300px">
+                    <core:Item key="UNKNOWN" text="UNKNOWN" />
+                    <core:Item key="EASY" text="EASY" />
+                    <core:Item key="MEDIUM" text="MEDIUM" />
+                    <core:Item key="HARD" text="HARD" />
+                </Select>
+
+                <Label text="Topic" class="sapUiSmallMarginTop" />
+                <Input value="{form>/coding/topic}" width="300px" />
+
+                <CheckBox text="Solved" selected="{form>/coding/solved}" class="sapUiSmallMarginTop" />
+
+                <Label text="Coding Notes" class="sapUiSmallMarginTop" />
+                <TextArea value="{form>/coding/notes}" rows="3" width="600px" />
+
+                <Title text="Journal Notes" level="H2" class="sapUiLargeMarginTop" />
+
+                <Label text="Diet Notes" />
+                <TextArea value="{form>/diet_notes}" rows="3" width="700px" />
+
+                <Label text="Office Work Notes" class="sapUiSmallMarginTop" />
+                <TextArea value="{form>/office_work_notes}" rows="4" width="700px" />
+
+                <Label text="General Notes" class="sapUiSmallMarginTop" />
+                <TextArea value="{form>/general_notes}" rows="5" width="700px" />
+
+                <HBox class="sapUiLargeMarginTop">
+                    <Button text="Submit Daily Entry" type="Emphasized" press=".onSubmit" />
+
+                    <Button text="Go to List" type="Transparent" class="sapUiSmallMarginBegin" press=".onGoToList" />
+                </HBox>
+
+            </VBox>
+        </content>
+    </Page>
+
+</mvc:View>

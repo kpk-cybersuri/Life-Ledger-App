@@ -14,6 +14,11 @@ sap.ui.define(
       onInit: function () {
         this._initFormModel();
         this._loadLookups();
+
+
+        // REALISED MY MISTAKE:
+        // PASTED OLD DAILYENTRYFORM CONTROLLER LOGIC HERE INSIDE DAILYENTRYLIST INSTEAD OF ITS OWN FILE
+
       },
 
       _getTodayDate: function () {
