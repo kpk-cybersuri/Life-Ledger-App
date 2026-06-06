@@ -261,11 +261,28 @@ def create_daily_entry(
     current_user: User = Depends(get_current_user)
 ):
 
+    # Validations -------------------------------
     if payload.entry_date > date.today():
         raise HTTPException(
             status_code=400,
             detail="Future date entries are not allowed"
         )
+
+    if payload.prayer_rounds < 0:
+        raise HTTPException(status_code=400, detail="Prayer rounds cannot be negative")
+
+    if payload.masturbation_count < 0:
+        raise HTTPException(status_code=400, detail="Masturbation count cannot be negative")
+
+    if payload.screen_time_minutes is not None and payload.screen_time_minutes < 0:
+        raise HTTPException(status_code=400, detail="Screen time cannot be negative")
+
+    if payload.short_video_minutes is not None and payload.short_video_minutes < 0:
+        raise HTTPException(status_code=400, detail="Short video minutes cannot be negative")
+
+    if payload.short_video_count_estimate is not None and payload.short_video_count_estimate < 0:
+        raise HTTPException(status_code=400, detail="Short video count estimate cannot be negative")
+    # ----------------------------------------------
 
     existing_entry = (
         db.query(DailyEntry)

@@ -51,13 +51,45 @@
                             </VBox>
                         </IconTabFilter>
 
-                        <IconTabFilter key="lifestyle" text="Lifestyle" enabled="{form>/sectionEnabled/lifestyle}">
+                        <!-- <IconTabFilter key="lifestyle" text="Lifestyle" enabled="{form>/sectionEnabled/lifestyle}">
 
                             <VBox class="sapUiMediumMargin">
                                 <Title text="Lifestyle" level="H3" />
                                 <Text text="Lifestyle section will be built in Phase 6C." />
 
                                 <Button text="Back to Day Info" class="sapUiMediumMarginTop" press=".onBackToDayInfo" />
+                            </VBox>
+                        </IconTabFilter> -->
+
+                        <IconTabFilter key="lifestyle" text="Lifestyle" enabled="{form>/sectionEnabled/lifestyle}">
+
+                            <VBox class="sapUiMediumMargin">
+
+                                <Title text="Lifestyle" level="H3" />
+
+                                <Label text="Prayer Rounds" />
+                                <Input value="{form>/entry/prayer_rounds}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/prayer_rounds/state}" valueStateText="{form>/fieldState/prayer_rounds/text}" />
+
+                                <Label text="MSB Count" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/masturbation_count}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/masturbation_count/state}" valueStateText="{form>/fieldState/masturbation_count/text}" />
+
+                                <Label text="Screen Time Minutes" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/screen_time_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/screen_time_minutes/state}" valueStateText="{form>/fieldState/screen_time_minutes/text}" />
+
+                                <Label text="Short Video Minutes" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/short_video_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_minutes/state}" valueStateText="{form>/fieldState/short_video_minutes/text}" />
+
+                                <Label text="Short Video Count Estimate" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/short_video_count_estimate}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_count_estimate/state}" valueStateText="{form>/fieldState/short_video_count_estimate/text}" />
+
+                                <MessageStrip text="{form>/sectionErrors/lifestyle}" type="Error" visible="{form>/sectionErrorVisible/lifestyle}" showIcon="false" class="sapUiSmallMarginTop" />
+
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Save Lifestyle" type="Emphasized" enabled="{form>/sectionEnabled/lifestyle}" press=".onSaveLifestyle" />
+
+                                    <Text text="Lifestyle Saved" visible="{form>/sectionSaved/lifestyle}" class="sapUiSmallMarginBegin" />
+                                </HBox>
+
                             </VBox>
                         </IconTabFilter>
 
