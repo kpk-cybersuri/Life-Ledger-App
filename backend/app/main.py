@@ -260,6 +260,13 @@ def create_daily_entry(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+
+    if payload.entry_date > date.today():
+        raise HTTPException(
+            status_code=400,
+            detail="Future date entries are not allowed"
+        )
+
     existing_entry = (
         db.query(DailyEntry)
         .filter(
@@ -534,3 +541,39 @@ def list_lectures(
         }
         for lecture in lectures
     ]
+
+
+@app.get("/daily-entries/by-date/{entry_date}")
+def check_entry_by_date(
+    entry_date: date,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if entry_date > date.today():
+        raise HTTPException(
+            status_code=400,
+            detail="Future date entries are not allowed"
+        )
+
+    entry = (
+        db.query(DailyEntry)
+        .filter(
+            DailyEntry.user_id == current_user.user_id,
+            DailyEntry.entry_date == entry_date
+        )
+        .first()
+    )
+
+    if not entry:
+        return {
+            "exists": False,
+            "entry": None
+        }
+
+    return {
+        "exists": True,
+        "entry": {
+            "entry_id": entry.entry_id,
+            "entry_date": entry.entry_date
+        }
+    }
