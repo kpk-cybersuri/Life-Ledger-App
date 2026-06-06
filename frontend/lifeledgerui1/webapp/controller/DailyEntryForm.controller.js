@@ -102,6 +102,10 @@ sap.ui.define(
               state: "None",
               text: "",
             },
+            expense_amount: {
+              state: "None",
+              text: "",
+            },
           },
 
           entry: {
@@ -115,11 +119,19 @@ sap.ui.define(
             screen_time_minutes: "",
             short_video_minutes: "",
             short_video_count_estimate: "",
+
+            expense: {
+              expense_category_id: "",
+              amount: "",
+              description: "",
+              spent_at: "",
+            },
           },
         };
 
         const lookupData = {
           locations: [],
+          expenseCategories: [],
         };
 
         this.getView().setModel(new JSONModel(formData), "form");
@@ -320,8 +332,36 @@ sap.ui.define(
 
         if (!enabled) {
           MessageToast.show("Complete previous section first");
-          model.setProperty("/selectedTab", "dayInfo");
+          model.setProperty("/selectedTab", this._getCurrentAllowedTab());
+          return;
         }
+
+        if (selectedKey === "expense") {
+          this._loadExpenseCategories();
+        }
+      },
+
+      _getCurrentAllowedTab: function () {
+        const model = this.getView().getModel("form");
+        const sectionEnabled = model.getProperty("/sectionEnabled");
+
+        if (sectionEnabled.journal) {
+          return "journal";
+        }
+        if (sectionEnabled.coding) {
+          return "coding";
+        }
+        if (sectionEnabled.lecture) {
+          return "lecture";
+        }
+        if (sectionEnabled.expense) {
+          return "expense";
+        }
+        if (sectionEnabled.lifestyle) {
+          return "lifestyle";
+        }
+
+        return "dayInfo";
       },
 
       onBackToDayInfo: function () {
@@ -464,12 +504,126 @@ sap.ui.define(
         model.setProperty("/sectionEnabled/lifestyle", false);
         model.setProperty("/sectionEnabled/expense", true);
 
+        this._loadExpenseCategories(); // Bugfix
+
         model.setProperty("/selectedTab", "expense");
 
         MessageToast.show("Lifestyle saved");
       },
 
-      // -------------------------
+      _loadExpenseCategories: async function () {
+        const lookupModel = this.getView().getModel("lookup");
+
+        const existingData = lookupModel.getProperty("/expenseCategories");
+        if (existingData && existingData.length > 0) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            Config.API_BASE_URL + "/lookups/expense-categories",
+            {
+              method: "GET",
+              headers: Auth.getAuthHeaders(),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.detail || "Failed to load expense categories");
+          }
+
+          lookupModel.setProperty("/expenseCategories", data);
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
+      },
+
+      _clearExpenseErrors: function () {
+        const model = this.getView().getModel("form");
+
+        model.setProperty("/sectionErrors/expense", "");
+        model.setProperty("/sectionErrorVisible/expense", false);
+
+        this._setFieldState("expense_amount", "None", "");
+      },
+
+      _validateExpenseClientSide: function () {
+        const model = this.getView().getModel("form");
+        const expense = model.getProperty("/entry/expense");
+
+        let isValid = true;
+        let errorMessages = [];
+
+        this._clearExpenseErrors();
+
+        const hasAnyExpenseInput =
+          !!expense.expense_category_id ||
+          !!expense.amount ||
+          !!expense.description ||
+          !!expense.spent_at;
+
+        if (!hasAnyExpenseInput) {
+          return true;
+        }
+
+        if (
+          !expense.amount ||
+          Number(expense.amount) <= 0 ||
+          isNaN(Number(expense.amount))
+        ) {
+          this._setFieldState(
+            "expense_amount",
+            "Error",
+            "Expense amount must be greater than 0"
+          );
+          errorMessages.push("Expense amount must be greater than 0");
+          isValid = false;
+        }
+
+        if (!expense.expense_category_id) {
+          errorMessages.push(
+            "Expense category is required if expense is entered"
+          );
+          isValid = false;
+        }
+
+        if (!isValid) {
+          model.setProperty("/sectionErrors/expense", errorMessages.join(". "));
+          model.setProperty("/sectionErrorVisible/expense", true);
+        }
+
+        return isValid;
+      },
+
+      onSaveExpense: function () {
+        const model = this.getView().getModel("form");
+
+        const isValid = this._validateExpenseClientSide();
+
+        if (!isValid) {
+          return;
+        }
+
+        model.setProperty("/sectionSaved/expense", true);
+
+        model.setProperty("/sectionEnabled/expense", false);
+        model.setProperty("/sectionEnabled/lecture", true);
+
+        model.setProperty("/selectedTab", "lecture");
+
+        MessageToast.show("Expense saved");
+      },
+
+      
+
+
+
+      // ---------------------------------------------------------------------------------------------------------------------------------
+      // ---------------------------------------------------------------------------------------------------------------------------------
+      // ---------------------------------------------------------------------------------------------------------------------------------
+
     });
   }
 );

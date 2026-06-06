@@ -93,10 +93,43 @@
                             </VBox>
                         </IconTabFilter>
 
-                        <IconTabFilter key="expense" text="Expense" enabled="{form>/sectionEnabled/expense}">
+                        <!-- <IconTabFilter key="expense" text="Expense" enabled="{form>/sectionEnabled/expense}">
                             <VBox class="sapUiMediumMargin">
                                 <Title text="Expense" level="H3" />
                                 <Text text="Expense section will be built later." />
+                            </VBox>
+                        </IconTabFilter> -->
+
+                        <IconTabFilter key="expense" text="Expense" enabled="{form>/sectionEnabled/expense}">
+
+                            <VBox class="sapUiMediumMargin">
+
+                                <Title text="Expense" level="H3" />
+
+                                <Text text="Optional section. Leave empty and save to continue." />
+
+                                <Label text="Expense Category" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/expense/expense_category_id}" width="300px" enabled="{form>/sectionEnabled/expense}" items="{lookup>/expenseCategories}">
+                                    <core:Item key="{lookup>id}" text="{lookup>name}" />
+                                </Select>
+
+                                <Label text="Amount" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/expense/amount}" type="Number" width="300px" enabled="{form>/sectionEnabled/expense}" valueState="{form>/fieldState/expense_amount/state}" valueStateText="{form>/fieldState/expense_amount/text}" />
+
+                                <Label text="Description" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/expense/description}" width="500px" enabled="{form>/sectionEnabled/expense}" />
+
+                                <Label text="Spent At" class="sapUiSmallMarginTop" />
+                                <TimePicker value="{form>/entry/expense/spent_at}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/expense}" />
+
+                                <MessageStrip text="{form>/sectionErrors/expense}" type="Error" visible="{form>/sectionErrorVisible/expense}" showIcon="false" class="sapUiSmallMarginTop" />
+
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Save Expense" type="Emphasized" enabled="{form>/sectionEnabled/expense}" press=".onSaveExpense" />
+
+                                    <Text text="Expense Saved" visible="{form>/sectionSaved/expense}" class="sapUiSmallMarginBegin" />
+                                </HBox>
+
                             </VBox>
                         </IconTabFilter>
 
