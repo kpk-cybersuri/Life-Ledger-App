@@ -122,6 +122,41 @@
                                 <Label text="Spent At" class="sapUiSmallMarginTop" />
                                 <TimePicker value="{form>/entry/expense/spent_at}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/expense}" />
 
+                                <Button text="Add Expense" class="sapUiMediumMarginTop" enabled="{form>/sectionEnabled/expense}" press=".onAddExpense" />
+
+                                <Table items="{form>/entry/expenses}" class="sapUiMediumMarginTop" width="700px">
+
+                                    <columns>
+                                        <Column>
+                                            <Text text="Category ID" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Amount" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Description" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Spent At" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Action" />
+                                        </Column>
+                                    </columns>
+
+                                    <items>
+                                        <ColumnListItem>
+                                            <cells>
+                                                <Text text="{form>expense_category_id}" />
+                                                <Text text="{form>amount}" />
+                                                <Text text="{form>description}" />
+                                                <Text text="{form>spent_at}" />
+                                                <Button text="Remove" type="Reject" press=".onRemoveExpense" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+
                                 <MessageStrip text="{form>/sectionErrors/expense}" type="Error" visible="{form>/sectionErrorVisible/expense}" showIcon="false" class="sapUiSmallMarginTop" />
 
                                 <HBox class="sapUiMediumMarginTop">

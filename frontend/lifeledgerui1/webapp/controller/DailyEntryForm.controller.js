@@ -126,6 +126,8 @@ sap.ui.define(
               description: "",
               spent_at: "",
             },
+
+            expenses: [],
           },
         };
 
@@ -552,19 +554,17 @@ sap.ui.define(
       _validateExpenseClientSide: function () {
         const model = this.getView().getModel("form");
         const expense = model.getProperty("/entry/expense");
-
-        let isValid = true;
-        let errorMessages = [];
+        const expenses = model.getProperty("/entry/expenses") || [];
 
         this._clearExpenseErrors();
 
-        const hasAnyExpenseInput =
+        const hasCurrentExpenseInput =
           !!expense.expense_category_id ||
           !!expense.amount ||
           !!expense.description ||
           !!expense.spent_at;
 
-        if (!hasAnyExpenseInput) {
+        if (!hasCurrentExpenseInput) {
           return true;
         }
 
@@ -576,25 +576,26 @@ sap.ui.define(
           this._setFieldState(
             "expense_amount",
             "Error",
-            "Expense amount must be greater than 0"
+            "Current expense amount must be greater than 0"
           );
-          errorMessages.push("Expense amount must be greater than 0");
-          isValid = false;
+          model.setProperty(
+            "/sectionErrors/expense",
+            "Either add the current expense properly or clear it"
+          );
+          model.setProperty("/sectionErrorVisible/expense", true);
+          return false;
         }
 
         if (!expense.expense_category_id) {
-          errorMessages.push(
-            "Expense category is required if expense is entered"
+          model.setProperty(
+            "/sectionErrors/expense",
+            "Current expense category is required"
           );
-          isValid = false;
-        }
-
-        if (!isValid) {
-          model.setProperty("/sectionErrors/expense", errorMessages.join(". "));
           model.setProperty("/sectionErrorVisible/expense", true);
+          return false;
         }
 
-        return isValid;
+        return true;
       },
 
       onSaveExpense: function () {
@@ -616,14 +617,75 @@ sap.ui.define(
         MessageToast.show("Expense saved");
       },
 
-      
+      onAddExpense: function () {
+        const model = this.getView().getModel("form");
+        const expense = model.getProperty("/entry/expense");
+        const expenses = model.getProperty("/entry/expenses") || [];
 
+        this._clearExpenseErrors();
 
+        if (
+          !expense.amount ||
+          Number(expense.amount) <= 0 ||
+          isNaN(Number(expense.amount))
+        ) {
+          this._setFieldState(
+            "expense_amount",
+            "Error",
+            "Expense amount must be greater than 0"
+          );
+          model.setProperty(
+            "/sectionErrors/expense",
+            "Expense amount must be greater than 0"
+          );
+          model.setProperty("/sectionErrorVisible/expense", true);
+          return;
+        }
+
+        if (!expense.expense_category_id) {
+          model.setProperty(
+            "/sectionErrors/expense",
+            "Expense category is required"
+          );
+          model.setProperty("/sectionErrorVisible/expense", true);
+          return;
+        }
+
+        expenses.push({
+          expense_category_id: Number(expense.expense_category_id),
+          amount: Number(expense.amount),
+          description: expense.description || null,
+          spent_at: expense.spent_at || null,
+        });
+
+        model.setProperty("/entry/expenses", expenses);
+
+        model.setProperty("/entry/expense", {
+          expense_category_id: "",
+          amount: "",
+          description: "",
+          spent_at: "",
+        });
+
+        MessageToast.show("Expense added");
+      },
+
+      onRemoveExpense: function (event) {
+        const model = this.getView().getModel("form");
+        const path = event.getSource().getBindingContext("form").getPath();
+        const index = Number(path.split("/").pop());
+
+        const expenses = model.getProperty("/entry/expenses") || [];
+        expenses.splice(index, 1);
+
+        model.setProperty("/entry/expenses", expenses);
+
+        MessageToast.show("Expense removed");
+      },
 
       // ---------------------------------------------------------------------------------------------------------------------------------
       // ---------------------------------------------------------------------------------------------------------------------------------
       // ---------------------------------------------------------------------------------------------------------------------------------
-
     });
   }
 );
