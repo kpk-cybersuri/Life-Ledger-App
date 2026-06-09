@@ -269,19 +269,24 @@ def create_daily_entry(
         )
 
     if payload.prayer_rounds < 0:
-        raise HTTPException(status_code=400, detail="Prayer rounds cannot be negative")
+        raise HTTPException(
+            status_code=400, detail="Prayer rounds cannot be negative")
 
     if payload.masturbation_count < 0:
-        raise HTTPException(status_code=400, detail="Masturbation count cannot be negative")
+        raise HTTPException(
+            status_code=400, detail="Masturbation count cannot be negative")
 
     if payload.screen_time_minutes is not None and payload.screen_time_minutes < 0:
-        raise HTTPException(status_code=400, detail="Screen time cannot be negative")
+        raise HTTPException(
+            status_code=400, detail="Screen time cannot be negative")
 
     if payload.short_video_minutes is not None and payload.short_video_minutes < 0:
-        raise HTTPException(status_code=400, detail="Short video minutes cannot be negative")
+        raise HTTPException(
+            status_code=400, detail="Short video minutes cannot be negative")
 
     if payload.short_video_count_estimate is not None and payload.short_video_count_estimate < 0:
-        raise HTTPException(status_code=400, detail="Short video count estimate cannot be negative")
+        raise HTTPException(
+            status_code=400, detail="Short video count estimate cannot be negative")
     # ----------------------------------------------
 
     existing_entry = (
@@ -336,8 +341,37 @@ def create_daily_entry(
     for lecture in payload.lectures:
         db_lecture = None
 
-        # Case 1: Existing lecture selected from frontend
-        if lecture.lecture_id:
+        has_existing_lecture = lecture.lecture_id is not None
+        has_new_lecture = lecture.lecture_title is not None and lecture.lecture_title.strip() != ""
+
+        if not has_existing_lecture and not has_new_lecture:
+            raise HTTPException(
+                status_code=400,
+                detail="Either lecture_id or lecture_title is required"
+            )
+
+        if lecture.watched_minutes is None and lecture.progress_percent is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Either watched_minutes or progress_percent is required for lecture log"
+            )
+
+        if lecture.watched_minutes is not None and lecture.watched_minutes < 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Watched minutes cannot be negative"
+            )
+
+        if lecture.progress_percent is not None and (
+            lecture.progress_percent < 0 or lecture.progress_percent > 100
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="Progress percent must be between 0 and 100"
+            )
+
+        # Case 1: Existing lecture selected
+        if has_existing_lecture:
             db_lecture = (
                 db.query(StudyLecture)
                 .filter(
@@ -354,12 +388,12 @@ def create_daily_entry(
                     detail=f"Lecture ID {lecture.lecture_id} not found for current user"
                 )
 
-        # Case 2: New lecture entered in form
+        # Case 2: New lecture or reuse by title + platform
         else:
-            if not lecture.lecture_title:
+            if lecture.total_duration_minutes is None or lecture.total_duration_minutes <= 0:
                 raise HTTPException(
                     status_code=400,
-                    detail="lecture_title is required when lecture_id is not provided"
+                    detail="Total duration minutes is required for new lecture"
                 )
 
             db_lecture = (
@@ -384,13 +418,6 @@ def create_daily_entry(
                 db.add(db_lecture)
                 db.flush()
 
-        # Extra Validation:
-        if lecture.watched_minutes is None and lecture.progress_percent is None:
-            raise HTTPException(
-                status_code=400,
-                detail="Either watched_minutes or progress_percent is required for lecture log"
-            )
-
         db_lecture_log = DailyLectureLog(
             entry_id=daily_entry.entry_id,
             lecture_id=db_lecture.lecture_id,
@@ -399,6 +426,7 @@ def create_daily_entry(
             completed_today=lecture.completed_today,
             notes=lecture.notes
         )
+
         db.add(db_lecture_log)
 
     for problem in payload.coding_problems:
@@ -594,3 +622,70 @@ def check_entry_by_date(
             "entry_date": entry.entry_date
         }
     }
+
+
+@app.get("/lectures/incomplete")
+def list_incomplete_lectures(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    rows = (
+        db.query(
+            StudyLecture.lecture_id,
+            StudyLecture.lecture_title,
+            StudyLecture.source_platform,
+            StudyLecture.lecture_url,
+            StudyLecture.total_duration_minutes,
+            StudySubject.subject_name,
+            func.coalesce(func.sum(DailyLectureLog.watched_minutes), 0).label(
+                "watched_minutes_total"),
+            func.max(DailyLectureLog.completed_today).label(
+                "has_completed_log")
+        )
+        .outerjoin(StudySubject, StudyLecture.subject_id == StudySubject.subject_id)
+        .outerjoin(DailyLectureLog, StudyLecture.lecture_id == DailyLectureLog.lecture_id)
+        .filter(
+            StudyLecture.user_id == current_user.user_id,
+            StudyLecture.is_active == True,
+            StudyLecture.total_duration_minutes.isnot(None)
+        )
+        .group_by(
+            StudyLecture.lecture_id,
+            StudyLecture.lecture_title,
+            StudyLecture.source_platform,
+            StudyLecture.lecture_url,
+            StudyLecture.total_duration_minutes,
+            StudySubject.subject_name
+        )
+        .having(
+            func.coalesce(func.sum(DailyLectureLog.watched_minutes),
+                          0) < StudyLecture.total_duration_minutes
+        )
+        .all()
+    )
+
+    result = []
+
+    for row in rows:
+        watched_total = int(row.watched_minutes_total or 0)
+        total_duration = int(row.total_duration_minutes or 0)
+        remaining = max(total_duration - watched_total, 0)
+
+        if total_duration > 0:
+            progress_percent = round((watched_total / total_duration) * 100, 2)
+        else:
+            progress_percent = 0
+
+        result.append({
+            "lecture_id": row.lecture_id,
+            "lecture_title": row.lecture_title,
+            "subject_name": row.subject_name,
+            "source_platform": row.source_platform,
+            "lecture_url": row.lecture_url,
+            "total_duration_minutes": total_duration,
+            "watched_minutes_total": watched_total,
+            "remaining_minutes": remaining,
+            "progress_percent": progress_percent
+        })
+
+    return result
