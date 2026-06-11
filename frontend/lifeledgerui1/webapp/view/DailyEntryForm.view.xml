@@ -122,7 +122,11 @@
                                 <Label text="Spent At" class="sapUiSmallMarginTop" />
                                 <TimePicker value="{form>/entry/expense/spent_at}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/expense}" />
 
-                                <Button text="Add Expense" class="sapUiMediumMarginTop" enabled="{form>/sectionEnabled/expense}" press=".onAddExpense" />
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Add Expense" enabled="{form>/sectionEnabled/expense}" press=".onAddExpense" />
+
+                                    <Button text="Skip Expense" class="sapUiSmallMarginBegin" enabled="{form>/sectionEnabled/expense}" press=".onSkipExpense" />
+                                </HBox>
 
                                 <Table items="{form>/entry/expenses}" class="sapUiMediumMarginTop" width="700px">
 

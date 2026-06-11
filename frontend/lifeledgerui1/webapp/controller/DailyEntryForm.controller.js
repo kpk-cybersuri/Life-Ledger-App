@@ -592,8 +592,7 @@ sap.ui.define(
 
         this._clearExpenseErrors();
 
-        const hasCurrentExpenseInput =
-          !!expense.expense_category_id ||
+        const hasCurrentExpenseInput =          
           !!expense.amount ||
           !!expense.description ||
           !!expense.spent_at;
@@ -718,6 +717,32 @@ sap.ui.define(
         model.setProperty("/entry/expenses", expenses);
 
         MessageToast.show("Expense removed");
+      },
+
+      onSkipExpense: function () {
+        const model = this.getView().getModel("form");
+
+        model.setProperty("/entry/expense", {
+          expense_category_id: "",
+          amount: "",
+          description: "",
+          spent_at: "",
+        });
+
+        model.setProperty("/entry/expenses", []);
+
+        this._clearExpenseErrors();
+
+        model.setProperty("/sectionSaved/expense", true);
+        model.setProperty("/sectionEnabled/expense", false);
+        model.setProperty("/sectionEnabled/lecture", true);
+
+        this._loadStudySubjects();
+        this._loadIncompleteLectures();
+
+        model.setProperty("/selectedTab", "lecture");
+
+        MessageToast.show("Expense skipped");
       },
 
       _loadStudySubjects: async function () {
