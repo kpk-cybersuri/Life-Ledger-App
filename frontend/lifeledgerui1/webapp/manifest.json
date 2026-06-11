@@ -1,135 +1,144 @@
 {
-    "_version": "1.60.0",
-    "sap.app": {
-        "id": "lifeledgerui1",
-        "type": "application",
-        "i18n": "i18n/i18n.properties",
-        "applicationVersion": {
-            "version": "0.0.1"
-        },
-        "title": "{{appTitle}}",
-        "description": "{{appDescription}}",
-        "resources": "resources.json",
-        "sourceTemplate": {
-            "id": "@sap-ux/fiori-freestyle-writer:basic",
-            "version": "0.21.10"
-        }
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "lifeledgerui1",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
     },
-    "sap.ui": {
-        "technology": "UI5",
-        "icons": {
-            "icon": "",
-            "favIcon": "",
-            "phone": "",
-            "phone@2": "",
-            "tablet": "",
-            "tablet@2": ""
-        },
-        "deviceTypes": {
-            "desktop": true,
-            "tablet": true,
-            "phone": true
-        }
-    },
-    "sap.ui5": {
-        "flexEnabled": true,
-        "dependencies": {
-            "minUI5Version": "1.136.1",
-            "libs": {
-                "sap.m": {},
-                "sap.ui.core": {}
-            }
-        },
-        "contentDensities": {
-            "compact": true,
-            "cozy": true
-        },
-        "models": {
-            "i18n": {
-                "type": "sap.ui.model.resource.ResourceModel",
-                "settings": {
-                    "bundleName": "lifeledgerui1.i18n.i18n"
-                }
-            }
-        },
-        "resources": {
-            "css": [
-                {
-                    "uri": "css/style.css"
-                }
-            ]
-        },
-        "routing": {
-            "config": {
-                "routerClass": "sap.m.routing.Router",
-                "viewType": "XML",
-                "async": true,
-                "viewPath": "lifeledgerui1.view",
-                "controlAggregation": "pages",
-                "controlId": "app",
-                "clearControlAggregation": false
-            },
-            "routes": [
-                {
-                    "name": "Login",
-                    "pattern": "",
-                    "target": "Login"
-                },
-                {
-                    "name": "DailyEntryForm",
-                    "pattern": "daily-entry-form",
-                    "target": "DailyEntryForm"
-                },
-                {
-                    "name": "DailyEntryList",
-                    "pattern": "daily-entry-list",
-                    "target": "DailyEntryList"
-                }
-            ],
-            "targets": {
-                "Login": {
-                    "viewType": "XML",
-                    "viewName": "Login",
-                    "viewId": "Login",
-                    "transition": "slide"
-                },
-                "DailyEntryForm": {
-                    "viewType": "XML",
-                    "viewName": "DailyEntryForm",
-                    "viewId": "DailyEntryForm",
-                    "transition": "slide"
-                },
-                "DailyEntryList": {
-                    "viewType": "XML",
-                    "viewName": "DailyEntryList",
-                    "viewId": "DailyEntryList",
-                    "transition": "slide"
-                }
-            },
-            "routes_joke": [
-                {
-                    "name": "RouteMainView",
-                    "pattern": ":?query:",
-                    "target": [
-                        "TargetMainView"
-                    ]
-                }
-            ],
-            "targets_joke": {
-                "TargetMainView": {
-                    "viewType": "XML",
-                    "transition": "slide",
-                    "clearControlAggregation": false,
-                    "viewId": "MainView",
-                    "viewName": "MainView"
-                }
-            }
-        },
-        "rootView": {
-            "viewName": "lifeledgerui1.view.App",
-            "type": "XML",
-            "async": true,
-            "id": "App"
-        }
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap-ux/fiori-freestyle-writer:basic",
+      "version": "0.21.10"
     }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.136.1",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "lifeledgerui1.i18n.i18n"
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "async": true,
+        "viewPath": "lifeledgerui1.view",
+        "controlAggregation": "pages",
+        "controlId": "app",
+        "clearControlAggregation": false
+      },
+      "routes": [
+        {
+          "name": "Login",
+          "pattern": "",
+          "target": "Login"
+        },
+        {
+          "name": "DailyEntryForm",
+          "pattern": "daily-entry-form",
+          "target": "DailyEntryForm"
+        },
+        {
+          "name": "DailyEntryList",
+          "pattern": "daily-entry-list",
+          "target": "DailyEntryList"
+        },
+        {
+          "name": "DailyEntryDetail",
+          "pattern": "daily-entry-detail/{entry_id}",
+          "target": "DailyEntryDetail"
+        }
+      ],
+      "targets": {
+        "Login": {
+          "viewType": "XML",
+          "viewName": "Login",
+          "viewId": "Login",
+          "transition": "slide"
+        },
+        "DailyEntryForm": {
+          "viewType": "XML",
+          "viewName": "DailyEntryForm",
+          "viewId": "DailyEntryForm",
+          "transition": "slide"
+        },
+        "DailyEntryList": {
+          "viewType": "XML",
+          "viewName": "DailyEntryList",
+          "viewId": "DailyEntryList",
+          "transition": "slide"
+        },
+        "DailyEntryDetail": {
+          "viewType": "XML",
+          "viewName": "DailyEntryDetail",
+          "viewId": "DailyEntryDetail",
+          "transition": "slide"
+        }
+      },
+      "routes_joke": [
+        {
+          "name": "RouteMainView",
+          "pattern": ":?query:",
+          "target": ["TargetMainView"]
+        }
+      ],
+      "targets_joke": {
+        "TargetMainView": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "MainView",
+          "viewName": "MainView"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "lifeledgerui1.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "App"
+    }
+  }
 }

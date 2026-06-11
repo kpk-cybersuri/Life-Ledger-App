@@ -2,7 +2,7 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m">
 
-    <Page title="Daily Entry List">
+    <Page title="Daily Entry List" enableScrolling="true">
 
         <headerContent>
             <Button text="New Entry" press=".onNewEntry" />
@@ -15,56 +15,48 @@
 
                 <MessageStrip text="{list>/message}" type="{list>/messageType}" visible="{list>/messageVisible}" showIcon="false" class="sapUiSmallMarginBottom" />
 
-                <Table id="dailyEntriesTable" items="{list>/entries}" width="100%">
+                <Text text="Click a row to view full details." class="sapUiSmallMarginBottom" />
+
+                <Table id="dailyEntriesTable" items="{list>/entries}" width="100%" growing="true" growingThreshold="20">
 
                     <columns>
                         <Column>
                             <Text text="Date" />
                         </Column>
-
                         <Column>
                             <Text text="Wake Up" />
                         </Column>
-
                         <Column>
                             <Text text="Gym" />
                         </Column>
-
                         <Column>
                             <Text text="Location" />
                         </Column>
-
                         <Column>
                             <Text text="Prayer" />
                         </Column>
-
                         <Column>
                             <Text text="Masturbation" />
                         </Column>
-
                         <Column>
                             <Text text="Screen Time" />
                         </Column>
-
                         <Column>
                             <Text text="Short Video" />
                         </Column>
-
                         <Column>
                             <Text text="Expense" />
                         </Column>
-
                         <Column>
                             <Text text="Lecture Min" />
                         </Column>
-
                         <Column>
                             <Text text="Coding Count" />
                         </Column>
                     </columns>
 
                     <items>
-                        <ColumnListItem>
+                        <ColumnListItem type="Navigation" press=".onEntryPress">
                             <cells>
                                 <Text text="{list>entry_date}" />
                                 <Text text="{list>wake_up_time}" />
@@ -82,10 +74,6 @@
                     </items>
 
                 </Table>
-
-                <Title text="Selected / Latest Notes" level="H3" class="sapUiLargeMarginTop" />
-
-                <TextArea value="{list>/latestNotes}" rows="10" width="100%" editable="false" />
 
             </VBox>
         </content>

@@ -15,7 +15,6 @@ sap.ui.define(
         this.getView().setModel(
           new JSONModel({
             entries: [],
-            latestNotes: "",
             message: "",
             messageType: "Information",
             messageVisible: false,
@@ -39,25 +38,6 @@ sap.ui.define(
         model.setProperty("/messageVisible", false);
       },
 
-      _formatLatestNotes: function (entry) {
-        if (!entry) {
-          return "";
-        }
-
-        return [
-          "Date: " + (entry.entry_date || ""),
-          "",
-          "Diet Notes:",
-          entry.diet_notes || "",
-          "",
-          "Office Work Notes:",
-          entry.office_work_notes || "",
-          "",
-          "General Notes:",
-          entry.general_notes || "",
-        ].join("\n");
-      },
-
       _loadDailyEntries: async function () {
         try {
           this._hideMessage();
@@ -77,17 +57,34 @@ sap.ui.define(
           model.setProperty("/entries", data || []);
 
           if (!data || data.length === 0) {
-            model.setProperty("/latestNotes", "");
             this._showMessage("No daily entries found.", "Information");
             return;
           }
-
-          model.setProperty("/latestNotes", this._formatLatestNotes(data[0]));
 
           MessageToast.show("Daily entries loaded");
         } catch (error) {
           MessageBox.error(error.message);
         }
+      },
+
+      onEntryPress: function (event) {
+        const context = event.getSource().getBindingContext("list");
+
+        if (!context) {
+          MessageBox.error("Could not read selected row");
+          return;
+        }
+
+        const entry = context.getObject();
+
+        if (!entry || !entry.entry_id) {
+          MessageBox.error("Entry ID missing");
+          return;
+        }
+
+        this.getOwnerComponent().getRouter().navTo("DailyEntryDetail", {
+          entry_id: entry.entry_id,
+        });
       },
 
       onRefresh: function () {

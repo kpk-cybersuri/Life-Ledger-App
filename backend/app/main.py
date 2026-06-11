@@ -689,3 +689,147 @@ def list_incomplete_lectures(
         })
 
     return result
+
+
+@app.get("/daily-entries/{entry_id}/details")
+def get_daily_entry_details(
+    entry_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    entry = (
+        db.query(DailyEntry)
+        .filter(
+            DailyEntry.entry_id == entry_id,
+            DailyEntry.user_id == current_user.user_id
+        )
+        .first()
+    )
+
+    if not entry:
+        raise HTTPException(
+            status_code=404,
+            detail="Daily entry not found"
+        )
+
+    expenses = (
+        db.query(
+            DailyExpense.expense_id,
+            DailyExpense.amount,
+            DailyExpense.description,
+            DailyExpense.spent_at,
+            ExpenseCategory.category_name
+        )
+        .outerjoin(
+            ExpenseCategory,
+            DailyExpense.expense_category_id == ExpenseCategory.expense_category_id
+        )
+        .filter(DailyExpense.entry_id == entry.entry_id)
+        .all()
+    )
+
+    lectures = (
+        db.query(
+            DailyLectureLog.lecture_log_id,
+            DailyLectureLog.watched_minutes,
+            DailyLectureLog.progress_percent,
+            DailyLectureLog.completed_today,
+            DailyLectureLog.notes,
+            StudyLecture.lecture_id,
+            StudyLecture.lecture_title,
+            StudyLecture.source_platform,
+            StudyLecture.lecture_url,
+            StudyLecture.total_duration_minutes,
+            StudySubject.subject_name
+        )
+        .join(
+            StudyLecture,
+            DailyLectureLog.lecture_id == StudyLecture.lecture_id
+        )
+        .outerjoin(
+            StudySubject,
+            StudyLecture.subject_id == StudySubject.subject_id
+        )
+        .filter(
+            DailyLectureLog.entry_id == entry.entry_id,
+            StudyLecture.user_id == current_user.user_id
+        )
+        .all()
+    )
+
+    coding_problems = (
+        db.query(
+            CodingProblem.coding_problem_id,
+            CodingProblem.problem_name,
+            CodingProblem.problem_url,
+            CodingProblem.difficulty,
+            CodingProblem.topic,
+            CodingProblem.solved,
+            CodingProblem.notes,
+            CodingPlatform.platform_name
+        )
+        .outerjoin(
+            CodingPlatform,
+            CodingProblem.platform_id == CodingPlatform.platform_id
+        )
+        .filter(CodingProblem.entry_id == entry.entry_id)
+        .all()
+    )
+
+    return {
+        "entry": {
+            "entry_id": entry.entry_id,
+            "entry_date": entry.entry_date,
+            "wake_up_time": entry.wake_up_time,
+            "gym_done": entry.gym_done,
+            "primary_location": entry.location.location_name if entry.location else None,
+            "prayer_rounds": entry.prayer_rounds,
+            "masturbation_count": entry.masturbation_count,
+            "screen_time_minutes": entry.screen_time_minutes,
+            "short_video_minutes": entry.short_video_minutes,
+            "short_video_count_estimate": entry.short_video_count_estimate,
+            "total_expense_amount": entry.total_expense_amount,
+            "diet_notes": entry.diet_notes,
+            "office_work_notes": entry.office_work_notes,
+            "general_notes": entry.general_notes
+        },
+        "expenses": [
+            {
+                "expense_id": row.expense_id,
+                "category_name": row.category_name,
+                "amount": row.amount,
+                "description": row.description,
+                "spent_at": row.spent_at
+            }
+            for row in expenses
+        ],
+        "lectures": [
+            {
+                "lecture_log_id": row.lecture_log_id,
+                "lecture_id": row.lecture_id,
+                "lecture_title": row.lecture_title,
+                "subject_name": row.subject_name,
+                "source_platform": row.source_platform,
+                "lecture_url": row.lecture_url,
+                "total_duration_minutes": row.total_duration_minutes,
+                "watched_minutes": row.watched_minutes,
+                "progress_percent": row.progress_percent,
+                "completed_today": row.completed_today,
+                "notes": row.notes
+            }
+            for row in lectures
+        ],
+        "coding_problems": [
+            {
+                "coding_problem_id": row.coding_problem_id,
+                "platform_name": row.platform_name,
+                "problem_name": row.problem_name,
+                "problem_url": row.problem_url,
+                "difficulty": row.difficulty,
+                "topic": row.topic,
+                "solved": row.solved,
+                "notes": row.notes
+            }
+            for row in coding_problems
+        ]
+    }
