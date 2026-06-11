@@ -2,12 +2,21 @@ sap.ui.define(
   [
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
+    "sap/ui/core/Fragment",
     "sap/m/MessageToast",
     "sap/m/MessageBox",
     "lifeledgerui1/model/config",
     "lifeledgerui1/model/auth",
   ],
-  function (Controller, JSONModel, MessageToast, MessageBox, Config, Auth) {
+  function (
+    Controller,
+    JSONModel,
+    Fragment,
+    MessageToast,
+    MessageBox,
+    Config,
+    Auth
+  ) {
     "use strict";
 
     return Controller.extend("lifeledgerui1.controller.DailyEntryForm", {
@@ -202,6 +211,13 @@ sap.ui.define(
 
         this.getView().setModel(new JSONModel(formData), "form");
         this.getView().setModel(new JSONModel(lookupData), "lookup");
+        this.getView().setModel(
+          new JSONModel({
+            payload: null,
+            payloadText: "",
+          }),
+          "preview"
+        );
       },
 
       _loadLocations: async function () {
@@ -1556,10 +1572,178 @@ sap.ui.define(
         model.setProperty("/sectionEnabled/journal", false);
 
         MessageToast.show("Journal saved. Ready for preview.");
+
+        this._openPreviewDialog();
       },
 
+      _toNumberOrNull: function (value) {
+        if (value === "" || value === null || value === undefined) {
+          return null;
+        }
 
-      
+        const numberValue = Number(value);
+
+        if (isNaN(numberValue)) {
+          return null;
+        }
+
+        return numberValue;
+      },
+
+      _toIntOrDefault: function (value, defaultValue) {
+        if (value === "" || value === null || value === undefined) {
+          return defaultValue;
+        }
+
+        const numberValue = parseInt(value, 10);
+
+        if (isNaN(numberValue)) {
+          return defaultValue;
+        }
+
+        return numberValue;
+      },
+
+      _validateAllSectionsSaved: function () {
+        const model = this.getView().getModel("form");
+        const sectionSaved = model.getProperty("/sectionSaved");
+
+        if (!sectionSaved.dayInfo) {
+          throw new Error("Day Info is not saved");
+        }
+
+        if (!sectionSaved.lifestyle) {
+          throw new Error("Lifestyle is not saved");
+        }
+
+        if (!sectionSaved.expense) {
+          throw new Error("Expense is not saved or skipped");
+        }
+
+        if (!sectionSaved.lecture) {
+          throw new Error("Lecture is not saved or skipped");
+        }
+
+        if (!sectionSaved.coding) {
+          throw new Error("Coding is not saved or skipped");
+        }
+
+        if (!sectionSaved.journal) {
+          throw new Error("Journal is not saved");
+        }
+      },
+
+      _buildFinalPayload: function () {
+        this._validateAllSectionsSaved();
+
+        const entry = this.getView().getModel("form").getProperty("/entry");
+
+        return {
+          entry_date: entry.entry_date,
+          wake_up_time: entry.wake_up_time || null,
+          gym_done: entry.gym_done,
+          primary_location_id: this._toNumberOrNull(entry.primary_location_id),
+
+          prayer_rounds: this._toIntOrDefault(entry.prayer_rounds, 0),
+          masturbation_count: this._toIntOrDefault(entry.masturbation_count, 0),
+          screen_time_minutes: this._toNumberOrNull(entry.screen_time_minutes),
+          short_video_minutes: this._toNumberOrNull(entry.short_video_minutes),
+          short_video_count_estimate: this._toNumberOrNull(
+            entry.short_video_count_estimate
+          ),
+
+          diet_notes: entry.diet_notes || null,
+          office_work_notes: entry.office_work_notes || null,
+          general_notes: entry.general_notes || null,
+
+          expenses: entry.expenses || [],
+          lectures: entry.lectures || [],
+          coding_problems: entry.coding_problems || [],
+        };
+      },
+
+      _openPreviewDialog: async function () {
+        try {
+          const payload = this._buildFinalPayload();
+
+          const previewModel = this.getView().getModel("preview");
+          previewModel.setProperty("/payload", payload);
+          previewModel.setProperty(
+            "/payloadText",
+            JSON.stringify(payload, null, 4)
+          );
+
+          if (!this._previewDialog) {
+            this._previewDialog = await Fragment.load({
+              id: this.getView().getId(),
+              name: "lifeledgerui1.fragment.PreviewEntryDialog",
+              controller: this,
+            });
+
+            this.getView().addDependent(this._previewDialog);
+          }
+
+          this._previewDialog.open();
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
+      },
+
+      onCancelPreview: function () {
+        if (this._previewDialog) {
+          this._previewDialog.close();
+        }
+      },
+
+      onSubmitFinalEntry: async function () {
+        try {
+          const previewModel = this.getView().getModel("preview");
+          const payload = previewModel.getProperty("/payload");
+
+          if (!payload) {
+            throw new Error("No payload available for submission");
+          }
+
+          const response = await fetch(Config.API_BASE_URL + "/daily-entries", {
+            method: "POST",
+            headers: Auth.getAuthHeaders(),
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.detail || "Failed to submit daily entry");
+          }
+
+          MessageBox.success("Daily entry submitted successfully", {
+            onClose: function () {
+              if (this._previewDialog) {
+                this._previewDialog.close();
+              }
+
+              const today = this._getTodayDate();
+
+              if (payload.entry_date === today) {
+                this.getOwnerComponent().getRouter().navTo("DailyEntryList");
+              } else {
+                this._resetFormForNextEntry();
+              }
+            }.bind(this),
+          });
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
+      },
+
+      _resetFormForNextEntry: function () {
+        this._initModels();
+        this._loadLocations();
+
+        MessageToast.show(
+          "Previous date entry saved. You can now enter another date."
+        );
+      },
 
       // ---------------------------------------------------------------------------------------------------------------------------------
       // ---------------------------------------------------------------------------------------------------------------------------------
