@@ -1,19 +1,92 @@
-<mvc:View
-    controllerName="lifeledgerui1.controller.DailyEntryList"
+<mvc:View controllerName="lifeledgerui1.controller.DailyEntryList"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m">
 
     <Page title="Daily Entry List">
+
+        <headerContent>
+            <Button text="New Entry" press=".onNewEntry" />
+            <Button text="Refresh" press=".onRefresh" />
+            <Button text="Logout" type="Reject" press=".onLogout" />
+        </headerContent>
+
         <content>
             <VBox class="sapUiMediumMargin">
-                <Title text="Daily Entry List Page" level="H2" />
-                <Text text="Your previous journal entries will be shown here in the next phase." />
 
-                <Button
-                    text="Logout"
-                    type="Reject"
-                    class="sapUiMediumMarginTop"
-                    press=".onLogout" />
+                <MessageStrip text="{list>/message}" type="{list>/messageType}" visible="{list>/messageVisible}" showIcon="false" class="sapUiSmallMarginBottom" />
+
+                <Table id="dailyEntriesTable" items="{list>/entries}" width="100%">
+
+                    <columns>
+                        <Column>
+                            <Text text="Date" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Wake Up" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Gym" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Location" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Prayer" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Masturbation" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Screen Time" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Short Video" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Expense" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Lecture Min" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Coding Count" />
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{list>entry_date}" />
+                                <Text text="{list>wake_up_time}" />
+                                <Text text="{list>gym_done}" />
+                                <Text text="{list>primary_location}" />
+                                <Text text="{list>prayer_rounds}" />
+                                <Text text="{list>masturbation_count}" />
+                                <Text text="{list>screen_time_minutes}" />
+                                <Text text="{list>short_video_minutes}" />
+                                <Text text="{list>total_expense_amount}" />
+                                <Text text="{list>total_lecture_minutes}" />
+                                <Text text="{list>coding_problem_count}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+
+                </Table>
+
+                <Title text="Selected / Latest Notes" level="H3" class="sapUiLargeMarginTop" />
+
+                <TextArea value="{list>/latestNotes}" rows="10" width="100%" editable="false" />
+
             </VBox>
         </content>
     </Page>
