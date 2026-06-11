@@ -142,6 +142,8 @@ sap.ui.define(
             expenses: [],
 
             lecture: {
+              mode: "NEW",
+              watch_input_mode: "TODAY",
               lecture_id: "",
               subject_id: "",
               lecture_title: "",
@@ -592,10 +594,8 @@ sap.ui.define(
 
         this._clearExpenseErrors();
 
-        const hasCurrentExpenseInput =          
-          !!expense.amount ||
-          !!expense.description ||
-          !!expense.spent_at;
+        const hasCurrentExpenseInput =
+          !!expense.amount || !!expense.description || !!expense.spent_at;
 
         if (!hasCurrentExpenseInput) {
           return true;
@@ -811,6 +811,151 @@ sap.ui.define(
         this._setFieldState("lecture_progress_percent", "None", "");
       },
 
+      _findIncompleteLectureById: function (lectureId) {
+        const lookupModel = this.getView().getModel("lookup");
+        const incompleteLectures =
+          lookupModel.getProperty("/incompleteLectures") || [];
+
+        return incompleteLectures.find(function (item) {
+          return String(item.lecture_id) === String(lectureId);
+        });
+      },
+
+      onLectureInputChange: function () {
+        this._calculateLectureProgress();
+      },
+
+      onLectureModeChange: function () {
+        const model = this.getView().getModel("form");
+        const mode = model.getProperty("/entry/lecture/mode");
+
+        model.setProperty("/entry/lecture", {
+          mode: mode,
+          watch_input_mode: "TODAY",
+          lecture_id: "",
+          subject_id: "",
+          lecture_title: "",
+          source_platform: "",
+          lecture_url: "",
+          total_duration_minutes: "",
+          watched_minutes: "",
+          progress_percent: "",
+          completed_today: false,
+          notes: "",
+        });
+
+        this._clearLectureErrors();
+      },
+
+      _calculateLectureProgress: function () {
+        const model = this.getView().getModel("form");
+        const lecture = model.getProperty("/entry/lecture");
+
+        const inputMinutes = Number(lecture.watched_minutes || 0);
+
+        if (!inputMinutes || inputMinutes < 0) {
+          model.setProperty("/entry/lecture/progress_percent", "");
+          model.setProperty("/entry/lecture/completed_today", false);
+          return;
+        }
+
+        if (lecture.mode === "EXISTING") {
+          const existingLecture = this._findIncompleteLectureById(
+            lecture.lecture_id
+          );
+
+          if (!existingLecture) {
+            model.setProperty("/entry/lecture/progress_percent", "");
+            model.setProperty("/entry/lecture/completed_today", false);
+            return;
+          }
+
+          const totalDuration = Number(
+            existingLecture.total_duration_minutes || 0
+          );
+          const alreadyWatched = Number(
+            existingLecture.watched_minutes_total || 0
+          );
+
+          let newWatchedTotal;
+
+          if (lecture.watch_input_mode === "TOTAL") {
+            newWatchedTotal = inputMinutes;
+          } else {
+            newWatchedTotal = alreadyWatched + inputMinutes;
+          }
+
+          if (totalDuration > 0) {
+            const progress = Math.min(
+              (newWatchedTotal / totalDuration) * 100,
+              100
+            );
+            model.setProperty(
+              "/entry/lecture/progress_percent",
+              Number(progress.toFixed(2))
+            );
+            model.setProperty(
+              "/entry/lecture/completed_today",
+              progress >= 100
+            );
+          }
+        }
+
+        if (lecture.mode === "NEW") {
+          const totalDuration = Number(lecture.total_duration_minutes || 0);
+
+          if (totalDuration > 0) {
+            let watchedTotal;
+
+            if (lecture.watch_input_mode === "TOTAL") {
+              watchedTotal = inputMinutes;
+            } else {
+              watchedTotal = inputMinutes;
+            }
+
+            const progress = Math.min(
+              (watchedTotal / totalDuration) * 100,
+              100
+            );
+            model.setProperty(
+              "/entry/lecture/progress_percent",
+              Number(progress.toFixed(2))
+            );
+            model.setProperty(
+              "/entry/lecture/completed_today",
+              progress >= 100
+            );
+          }
+        }
+      },
+
+      _getWatchedMinutesForBackend: function (lecture) {
+        const inputMinutes = Number(lecture.watched_minutes || 0);
+
+        if (lecture.mode !== "EXISTING") {
+          return inputMinutes;
+        }
+
+        if (lecture.watch_input_mode !== "TOTAL") {
+          return inputMinutes;
+        }
+
+        const existingLecture = this._findIncompleteLectureById(
+          lecture.lecture_id
+        );
+
+        if (!existingLecture) {
+          return inputMinutes;
+        }
+
+        const alreadyWatched = Number(
+          existingLecture.watched_minutes_total || 0
+        );
+        const todayWatched = inputMinutes - alreadyWatched;
+
+        return todayWatched;
+      },
+
       _validateLectureActivity: function () {
         const model = this.getView().getModel("form");
         const lecture = model.getProperty("/entry/lecture");
@@ -825,7 +970,6 @@ sap.ui.define(
           !!lecture.lecture_url ||
           !!lecture.total_duration_minutes ||
           !!lecture.watched_minutes ||
-          !!lecture.progress_percent ||
           !!lecture.notes;
 
         if (!hasAnyInput) {
@@ -835,94 +979,47 @@ sap.ui.define(
           };
         }
 
-        const hasExistingLecture = !!lecture.lecture_id;
-        const hasNewLecture = !!lecture.lecture_title;
+        if (lecture.mode === "EXISTING") {
+          if (!lecture.lecture_id) {
+            model.setProperty(
+              "/sectionErrors/lecture",
+              "Existing Lecture ID is required"
+            );
+            model.setProperty("/sectionErrorVisible/lecture", true);
+            return { valid: false, empty: false };
+          }
 
-        if (!hasExistingLecture && !hasNewLecture) {
-          model.setProperty(
-            "/sectionErrors/lecture",
-            "Enter existing Lecture ID or New Lecture Title"
+          const existingLecture = this._findIncompleteLectureById(
+            lecture.lecture_id
           );
-          model.setProperty("/sectionErrorVisible/lecture", true);
-          return {
-            valid: false,
-            empty: false,
-          };
+
+          if (!existingLecture) {
+            model.setProperty(
+              "/sectionErrors/lecture",
+              "Lecture ID is not present in incomplete lectures list"
+            );
+            model.setProperty("/sectionErrorVisible/lecture", true);
+            return { valid: false, empty: false };
+          }
         }
 
-        if (hasExistingLecture && hasNewLecture) {
-          model.setProperty(
-            "/sectionErrors/lecture",
-            "Use either existing Lecture ID or New Lecture Title, not both"
-          );
-          model.setProperty("/sectionErrorVisible/lecture", true);
-          return {
-            valid: false,
-            empty: false,
-          };
-        }
+        if (lecture.mode === "NEW") {
+          if (!lecture.lecture_title) {
+            model.setProperty(
+              "/sectionErrors/lecture",
+              "New lecture title is required"
+            );
+            model.setProperty("/sectionErrorVisible/lecture", true);
+            return { valid: false, empty: false };
+          }
 
-        if (!lecture.watched_minutes && !lecture.progress_percent) {
-          model.setProperty(
-            "/sectionErrors/lecture",
-            "Enter watched minutes or progress percent"
-          );
-          model.setProperty("/sectionErrorVisible/lecture", true);
-          return {
-            valid: false,
-            empty: false,
-          };
-        }
-
-        if (lecture.watched_minutes && Number(lecture.watched_minutes) < 0) {
-          this._setFieldState(
-            "lecture_watched_minutes",
-            "Error",
-            "Watched minutes cannot be negative"
-          );
-          model.setProperty(
-            "/sectionErrors/lecture",
-            "Watched minutes cannot be negative"
-          );
-          model.setProperty("/sectionErrorVisible/lecture", true);
-          return {
-            valid: false,
-            empty: false,
-          };
-        }
-
-        if (
-          lecture.progress_percent &&
-          (Number(lecture.progress_percent) < 0 ||
-            Number(lecture.progress_percent) > 100)
-        ) {
-          this._setFieldState(
-            "lecture_progress_percent",
-            "Error",
-            "Progress percent must be between 0 and 100"
-          );
-          model.setProperty(
-            "/sectionErrors/lecture",
-            "Progress percent must be between 0 and 100"
-          );
-          model.setProperty("/sectionErrorVisible/lecture", true);
-          return {
-            valid: false,
-            empty: false,
-          };
-        }
-
-        if (hasNewLecture) {
           if (!lecture.subject_id) {
             model.setProperty(
               "/sectionErrors/lecture",
               "Subject is required for new lecture"
             );
             model.setProperty("/sectionErrorVisible/lecture", true);
-            return {
-              valid: false,
-              empty: false,
-            };
+            return { valid: false, empty: false };
           }
 
           if (
@@ -939,12 +1036,76 @@ sap.ui.define(
               "Total duration is required for new lecture"
             );
             model.setProperty("/sectionErrorVisible/lecture", true);
-            return {
-              valid: false,
-              empty: false,
-            };
+            return { valid: false, empty: false };
           }
         }
+
+        if (!lecture.watched_minutes || Number(lecture.watched_minutes) <= 0) {
+          this._setFieldState(
+            "lecture_watched_minutes",
+            "Error",
+            "Watched minutes input must be greater than 0"
+          );
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "Watched minutes input must be greater than 0"
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return { valid: false, empty: false };
+        }
+
+        if (
+          lecture.mode === "EXISTING" &&
+          lecture.watch_input_mode === "TOTAL"
+        ) {
+          const existingLecture = this._findIncompleteLectureById(
+            lecture.lecture_id
+          );
+
+          if (existingLecture) {
+            const alreadyWatched = Number(
+              existingLecture.watched_minutes_total || 0
+            );
+            const inputMinutes = Number(lecture.watched_minutes || 0);
+            const totalDuration = Number(
+              existingLecture.total_duration_minutes || 0
+            );
+
+            if (inputMinutes <= alreadyWatched) {
+              model.setProperty(
+                "/sectionErrors/lecture",
+                "Updated total watched minutes must be greater than already watched minutes"
+              );
+              model.setProperty("/sectionErrorVisible/lecture", true);
+              return { valid: false, empty: false };
+            }
+
+            if (inputMinutes > totalDuration) {
+              model.setProperty(
+                "/sectionErrors/lecture",
+                "Updated total watched minutes cannot exceed total duration"
+              );
+              model.setProperty("/sectionErrorVisible/lecture", true);
+              return { valid: false, empty: false };
+            }
+          }
+        }
+
+        if (lecture.mode === "NEW") {
+          const inputMinutes = Number(lecture.watched_minutes || 0);
+          const totalDuration = Number(lecture.total_duration_minutes || 0);
+
+          if (inputMinutes > totalDuration) {
+            model.setProperty(
+              "/sectionErrors/lecture",
+              "Watched minutes cannot exceed total duration"
+            );
+            model.setProperty("/sectionErrorVisible/lecture", true);
+            return { valid: false, empty: false };
+          }
+        }
+
+        this._calculateLectureProgress();
 
         return {
           valid: true,
@@ -963,18 +1124,33 @@ sap.ui.define(
           return;
         }
 
+        const watchedMinutesForBackend =
+          this._getWatchedMinutesForBackend(lecture);
+
+        if (!watchedMinutesForBackend || watchedMinutesForBackend <= 0) {
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "Calculated watched minutes for backend must be greater than 0"
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return;
+        }
+
         lectures.push({
-          lecture_id: lecture.lecture_id ? Number(lecture.lecture_id) : null,
-          subject_id: lecture.subject_id ? Number(lecture.subject_id) : null,
-          lecture_title: lecture.lecture_title || null,
-          source_platform: lecture.source_platform || null,
-          lecture_url: lecture.lecture_url || null,
-          total_duration_minutes: lecture.total_duration_minutes
-            ? Number(lecture.total_duration_minutes)
-            : null,
-          watched_minutes: lecture.watched_minutes
-            ? Number(lecture.watched_minutes)
-            : null,
+          lecture_id:
+            lecture.mode === "EXISTING" ? Number(lecture.lecture_id) : null,
+          subject_id:
+            lecture.mode === "NEW" ? Number(lecture.subject_id) : null,
+          lecture_title: lecture.mode === "NEW" ? lecture.lecture_title : null,
+          source_platform:
+            lecture.mode === "NEW" ? lecture.source_platform || null : null,
+          lecture_url:
+            lecture.mode === "NEW" ? lecture.lecture_url || null : null,
+          total_duration_minutes:
+            lecture.mode === "NEW"
+              ? Number(lecture.total_duration_minutes)
+              : null,
+          watched_minutes: watchedMinutesForBackend,
           progress_percent: lecture.progress_percent
             ? Number(lecture.progress_percent)
             : null,
@@ -985,6 +1161,8 @@ sap.ui.define(
         model.setProperty("/entry/lectures", lectures);
 
         model.setProperty("/entry/lecture", {
+          mode: "NEW",
+          watch_input_mode: "TODAY",
           lecture_id: "",
           subject_id: "",
           lecture_title: "",
@@ -1027,7 +1205,6 @@ sap.ui.define(
           !!currentLecture.lecture_url ||
           !!currentLecture.total_duration_minutes ||
           !!currentLecture.watched_minutes ||
-          !!currentLecture.progress_percent ||
           !!currentLecture.notes;
 
         if (hasUnaddedInput) {
@@ -1049,6 +1226,37 @@ sap.ui.define(
         model.setProperty("/selectedTab", "coding");
 
         MessageToast.show("Lecture saved");
+      },
+
+      onSkipLecture: function () {
+        const model = this.getView().getModel("form");
+
+        model.setProperty("/entry/lecture", {
+          mode: "NEW",
+          watch_input_mode: "TODAY",
+          lecture_id: "",
+          subject_id: "",
+          lecture_title: "",
+          source_platform: "",
+          lecture_url: "",
+          total_duration_minutes: "",
+          watched_minutes: "",
+          progress_percent: "",
+          completed_today: false,
+          notes: "",
+        });
+
+        model.setProperty("/entry/lectures", []);
+
+        this._clearLectureErrors();
+
+        model.setProperty("/sectionSaved/lecture", true);
+        model.setProperty("/sectionEnabled/lecture", false);
+        model.setProperty("/sectionEnabled/coding", true);
+
+        model.setProperty("/selectedTab", "coding");
+
+        MessageToast.show("Lecture skipped");
       },
 
       // ---------------------------------------------------------------------------------------------------------------------------------

@@ -185,7 +185,7 @@
 
                                 <Title text="Lecture" level="H3" />
 
-                                <Text text="Optional section. Add one or more lecture activities, or leave empty and save to continue." />
+                                <Text text="Optional section. Add one or more lecture activities, or skip if no lecture was watched." />
 
                                 <Title text="Incomplete Lectures" level="H4" class="sapUiMediumMarginTop" />
 
@@ -232,38 +232,54 @@
 
                                 <Title text="Add Lecture Activity" level="H4" class="sapUiLargeMarginTop" />
 
-                                <Label text="Existing Lecture ID" />
-                                <Input value="{form>/entry/lecture/lecture_id}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" placeholder="Use ID from incomplete lectures table" />
+                                <Label text="Lecture Entry Type" />
+                                <Select selectedKey="{form>/entry/lecture/mode}" width="300px" enabled="{form>/sectionEnabled/lecture}" change=".onLectureModeChange">
+                                    <core:Item key="NEW" text="New Lecture" />
+                                    <core:Item key="EXISTING" text="Existing Incomplete Lecture" />
+                                </Select>
+
+                                <Label text="Existing Lecture ID" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/lecture_id}" type="Number" width="300px" enabled="{= ${form>/sectionEnabled/lecture} &amp;&amp; ${form>/entry/lecture/mode} === 'EXISTING' }" placeholder="Use ID from incomplete lectures table" liveChange=".onLectureInputChange" />
 
                                 <Label text="New Lecture Title" class="sapUiSmallMarginTop" />
-                                <Input value="{form>/entry/lecture/lecture_title}" width="500px" enabled="{form>/sectionEnabled/lecture}" />
+                                <Input value="{form>/entry/lecture/lecture_title}" width="500px" enabled="{= ${form>/sectionEnabled/lecture} &amp;&amp; ${form>/entry/lecture/mode} === 'NEW' }" />
 
                                 <Label text="Subject" class="sapUiSmallMarginTop" />
-                                <Select selectedKey="{form>/entry/lecture/subject_id}" width="300px" enabled="{form>/sectionEnabled/lecture}" items="{lookup>/studySubjects}">
+                                <Select selectedKey="{form>/entry/lecture/subject_id}" width="300px" enabled="{= ${form>/sectionEnabled/lecture} &amp;&amp; ${form>/entry/lecture/mode} === 'NEW' }" items="{lookup>/studySubjects}">
                                     <core:Item key="{lookup>id}" text="{lookup>name}" />
                                 </Select>
 
                                 <Label text="Source Platform" class="sapUiSmallMarginTop" />
-                                <Input value="{form>/entry/lecture/source_platform}" width="300px" enabled="{form>/sectionEnabled/lecture}" placeholder="YouTube / Udemy / Other" />
+                                <Input value="{form>/entry/lecture/source_platform}" width="300px" enabled="{= ${form>/sectionEnabled/lecture} &amp;&amp; ${form>/entry/lecture/mode} === 'NEW' }" placeholder="YouTube / Udemy / Other" />
 
                                 <Label text="Lecture URL" class="sapUiSmallMarginTop" />
-                                <Input value="{form>/entry/lecture/lecture_url}" width="500px" enabled="{form>/sectionEnabled/lecture}" />
+                                <Input value="{form>/entry/lecture/lecture_url}" width="500px" enabled="{= ${form>/sectionEnabled/lecture} &amp;&amp; ${form>/entry/lecture/mode} === 'NEW' }" />
 
                                 <Label text="Total Duration Minutes" class="sapUiSmallMarginTop" />
-                                <Input value="{form>/entry/lecture/total_duration_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" valueState="{form>/fieldState/lecture_total_duration_minutes/state}" valueStateText="{form>/fieldState/lecture_total_duration_minutes/text}" />
+                                <Input value="{form>/entry/lecture/total_duration_minutes}" type="Number" width="300px" enabled="{= ${form>/sectionEnabled/lecture} &amp;&amp; ${form>/entry/lecture/mode} === 'NEW' }" liveChange=".onLectureInputChange" valueState="{form>/fieldState/lecture_total_duration_minutes/state}" valueStateText="{form>/fieldState/lecture_total_duration_minutes/text}" />
 
-                                <Label text="Watched Minutes Today" class="sapUiSmallMarginTop" />
-                                <Input value="{form>/entry/lecture/watched_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" valueState="{form>/fieldState/lecture_watched_minutes/state}" valueStateText="{form>/fieldState/lecture_watched_minutes/text}" />
+                                <Label text="Watch Input Mode" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/lecture/watch_input_mode}" width="300px" enabled="{form>/sectionEnabled/lecture}" change=".onLectureInputChange">
+                                    <core:Item key="TODAY" text="Minutes watched today" />
+                                    <core:Item key="TOTAL" text="Updated total watched minutes" />
+                                </Select>
+
+                                <Label text="Watched Minutes Input" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/watched_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" liveChange=".onLectureInputChange" valueState="{form>/fieldState/lecture_watched_minutes/state}" valueStateText="{form>/fieldState/lecture_watched_minutes/text}" />
 
                                 <Label text="Progress Percent" class="sapUiSmallMarginTop" />
-                                <Input value="{form>/entry/lecture/progress_percent}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" valueState="{form>/fieldState/lecture_progress_percent/state}" valueStateText="{form>/fieldState/lecture_progress_percent/text}" />
+                                <Input value="{form>/entry/lecture/progress_percent}" type="Number" width="300px" enabled="false" valueState="{form>/fieldState/lecture_progress_percent/state}" valueStateText="{form>/fieldState/lecture_progress_percent/text}" />
 
                                 <CheckBox text="Completed Today" selected="{form>/entry/lecture/completed_today}" enabled="{form>/sectionEnabled/lecture}" class="sapUiSmallMarginTop" />
 
                                 <Label text="Notes" class="sapUiSmallMarginTop" />
                                 <TextArea value="{form>/entry/lecture/notes}" rows="3" width="600px" enabled="{form>/sectionEnabled/lecture}" />
 
-                                <Button text="Add Lecture Activity" class="sapUiMediumMarginTop" enabled="{form>/sectionEnabled/lecture}" press=".onAddLecture" />
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Add Lecture Activity" enabled="{form>/sectionEnabled/lecture}" press=".onAddLecture" />
+
+                                    <Button text="Skip Lecture" class="sapUiSmallMarginBegin" enabled="{form>/sectionEnabled/lecture}" press=".onSkipLecture" />
+                                </HBox>
 
                                 <Title text="Added Lecture Activities" level="H4" class="sapUiLargeMarginTop" />
 
@@ -277,7 +293,7 @@
                                             <Text text="New Title" />
                                         </Column>
                                         <Column>
-                                            <Text text="Watched" />
+                                            <Text text="Watched Today" />
                                         </Column>
                                         <Column>
                                             <Text text="Progress" />
