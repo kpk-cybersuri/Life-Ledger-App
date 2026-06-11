@@ -335,17 +335,134 @@
                             </VBox>
                         </IconTabFilter>
 
-                        <IconTabFilter key="coding" text="Coding" enabled="{form>/sectionEnabled/coding}">
+                        <!-- <IconTabFilter key="coding" text="Coding" enabled="{form>/sectionEnabled/coding}">
                             <VBox class="sapUiMediumMargin">
                                 <Title text="Coding" level="H3" />
                                 <Text text="Coding section will be built later." />
                             </VBox>
+                        </IconTabFilter> -->
+
+                        <IconTabFilter key="coding" text="Coding" enabled="{form>/sectionEnabled/coding}">
+
+                            <VBox class="sapUiMediumMargin">
+
+                                <Title text="Coding Problem" level="H3" />
+
+                                <Text text="Optional section. Add one or more coding problems, or skip if none solved." />
+
+                                <Label text="Coding Platform" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/coding/platform_id}" width="300px" enabled="{form>/sectionEnabled/coding}" items="{lookup>/codingPlatforms}">
+                                    <core:Item key="{lookup>id}" text="{lookup>name}" />
+                                </Select>
+
+                                <Label text="Problem Name" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/coding/problem_name}" width="500px" enabled="{form>/sectionEnabled/coding}" valueState="{form>/fieldState/coding_problem_name/state}" valueStateText="{form>/fieldState/coding_problem_name/text}" />
+
+                                <Label text="Problem URL" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/coding/problem_url}" width="500px" enabled="{form>/sectionEnabled/coding}" />
+
+                                <Label text="Difficulty" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/coding/difficulty}" width="300px" enabled="{form>/sectionEnabled/coding}">
+                                    <core:Item key="UNKNOWN" text="UNKNOWN" />
+                                    <core:Item key="EASY" text="EASY" />
+                                    <core:Item key="MEDIUM" text="MEDIUM" />
+                                    <core:Item key="HARD" text="HARD" />
+                                </Select>
+
+                                <Label text="Topic" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/coding/topic}" width="300px" enabled="{form>/sectionEnabled/coding}" />
+
+                                <CheckBox text="Solved" selected="{form>/entry/coding/solved}" enabled="{form>/sectionEnabled/coding}" class="sapUiSmallMarginTop" />
+
+                                <Label text="Notes" class="sapUiSmallMarginTop" />
+                                <TextArea value="{form>/entry/coding/notes}" rows="3" width="600px" enabled="{form>/sectionEnabled/coding}" />
+
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Add Coding Problem" enabled="{form>/sectionEnabled/coding}" press=".onAddCodingProblem" />
+
+                                    <Button text="Skip Coding" class="sapUiSmallMarginBegin" enabled="{form>/sectionEnabled/coding}" press=".onSkipCoding" />
+                                </HBox>
+
+                                <Title text="Added Coding Problems" level="H4" class="sapUiLargeMarginTop" />
+
+                                <Table items="{form>/entry/coding_problems}" width="900px">
+
+                                    <columns>
+                                        <Column>
+                                            <Text text="Platform ID" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Problem" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Difficulty" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Topic" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Solved" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Action" />
+                                        </Column>
+                                    </columns>
+
+                                    <items>
+                                        <ColumnListItem>
+                                            <cells>
+                                                <Text text="{form>platform_id}" />
+                                                <Text text="{form>problem_name}" />
+                                                <Text text="{form>difficulty}" />
+                                                <Text text="{form>topic}" />
+                                                <Text text="{form>solved}" />
+                                                <Button text="Remove" type="Reject" press=".onRemoveCodingProblem" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+
+                                <MessageStrip text="{form>/sectionErrors/coding}" type="Error" visible="{form>/sectionErrorVisible/coding}" showIcon="false" class="sapUiSmallMarginTop" />
+
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Save Coding" type="Emphasized" enabled="{form>/sectionEnabled/coding}" press=".onSaveCoding" />
+
+                                    <Text text="Coding Saved" visible="{form>/sectionSaved/coding}" class="sapUiSmallMarginBegin" />
+                                </HBox>
+
+                            </VBox>
                         </IconTabFilter>
 
-                        <IconTabFilter key="journal" text="Journal" enabled="{form>/sectionEnabled/journal}">
+                        <!-- <IconTabFilter key="journal" text="Journal" enabled="{form>/sectionEnabled/journal}">
                             <VBox class="sapUiMediumMargin">
                                 <Title text="Journal Notes" level="H3" />
                                 <Text text="Journal section will be built later." />
+                            </VBox>
+                        </IconTabFilter> -->
+
+                        <IconTabFilter key="journal" text="Journal" enabled="{form>/sectionEnabled/journal}">
+
+                            <VBox class="sapUiMediumMargin">
+
+                                <Title text="Journal Notes" level="H3" />
+
+                                <Label text="Diet Notes" />
+                                <TextArea value="{form>/entry/diet_notes}" rows="3" width="700px" enabled="{form>/sectionEnabled/journal}" valueState="{form>/fieldState/diet_notes/state}" valueStateText="{form>/fieldState/diet_notes/text}" />
+
+                                <Label text="Office Work Notes" class="sapUiSmallMarginTop" />
+                                <TextArea value="{form>/entry/office_work_notes}" rows="4" width="700px" enabled="{form>/sectionEnabled/journal}" valueState="{form>/fieldState/office_work_notes/state}" valueStateText="{form>/fieldState/office_work_notes/text}" />
+
+                                <Label text="General Notes" class="sapUiSmallMarginTop" />
+                                <TextArea value="{form>/entry/general_notes}" rows="5" width="700px" enabled="{form>/sectionEnabled/journal}" valueState="{form>/fieldState/general_notes/state}" valueStateText="{form>/fieldState/general_notes/text}" />
+
+                                <MessageStrip text="{form>/sectionErrors/journal}" type="Error" visible="{form>/sectionErrorVisible/journal}" showIcon="false" class="sapUiSmallMarginTop" />
+
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Save Journal" type="Emphasized" enabled="{form>/sectionEnabled/journal}" press=".onSaveJournal" />
+
+                                    <Text text="Journal Saved" visible="{form>/sectionSaved/journal}" class="sapUiSmallMarginBegin" />
+                                </HBox>
+
                             </VBox>
                         </IconTabFilter>
 

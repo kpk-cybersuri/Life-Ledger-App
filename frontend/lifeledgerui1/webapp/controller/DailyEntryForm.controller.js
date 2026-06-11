@@ -118,6 +118,22 @@ sap.ui.define(
               state: "None",
               text: "",
             },
+            coding_problem_name: {
+              state: "None",
+              text: "",
+            },
+            diet_notes: {
+              state: "None",
+              text: "",
+            },
+            office_work_notes: {
+              state: "None",
+              text: "",
+            },
+            general_notes: {
+              state: "None",
+              text: "",
+            },
           },
 
           entry: {
@@ -157,6 +173,22 @@ sap.ui.define(
             },
 
             lectures: [],
+
+            coding: {
+              platform_id: "",
+              problem_name: "",
+              problem_url: "",
+              difficulty: "UNKNOWN",
+              topic: "",
+              solved: true,
+              notes: "",
+            },
+
+            coding_problems: [],
+
+            diet_notes: "",
+            office_work_notes: "",
+            general_notes: "",
           },
         };
 
@@ -165,6 +197,7 @@ sap.ui.define(
           expenseCategories: [],
           studySubjects: [],
           incompleteLectures: [],
+          codingPlatforms: [],
         };
 
         this.getView().setModel(new JSONModel(formData), "form");
@@ -376,6 +409,10 @@ sap.ui.define(
         if (selectedKey === "lecture") {
           this._loadStudySubjects();
           this._loadIncompleteLectures();
+        }
+
+        if (selectedKey === "coding") {
+          this._loadCodingPlatforms();
         }
       },
 
@@ -1223,6 +1260,8 @@ sap.ui.define(
         model.setProperty("/sectionEnabled/lecture", false);
         model.setProperty("/sectionEnabled/coding", true);
 
+        this._loadCodingPlatforms();
+
         model.setProperty("/selectedTab", "coding");
 
         MessageToast.show("Lecture saved");
@@ -1254,10 +1293,273 @@ sap.ui.define(
         model.setProperty("/sectionEnabled/lecture", false);
         model.setProperty("/sectionEnabled/coding", true);
 
+        this._loadCodingPlatforms();
+
         model.setProperty("/selectedTab", "coding");
 
         MessageToast.show("Lecture skipped");
       },
+
+      _loadCodingPlatforms: async function () {
+        const lookupModel = this.getView().getModel("lookup");
+
+        const existingData = lookupModel.getProperty("/codingPlatforms");
+        if (existingData && existingData.length > 0) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            Config.API_BASE_URL + "/lookups/coding-platforms",
+            {
+              method: "GET",
+              headers: Auth.getAuthHeaders(),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.detail || "Failed to load coding platforms");
+          }
+
+          lookupModel.setProperty("/codingPlatforms", data);
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
+      },
+
+      _clearCodingErrors: function () {
+        const model = this.getView().getModel("form");
+
+        model.setProperty("/sectionErrors/coding", "");
+        model.setProperty("/sectionErrorVisible/coding", false);
+
+        this._setFieldState("coding_problem_name", "None", "");
+      },
+
+      _validateCodingProblem: function () {
+        const model = this.getView().getModel("form");
+        const coding = model.getProperty("/entry/coding");
+
+        this._clearCodingErrors();
+
+        const hasAnyInput =
+          !!coding.platform_id ||
+          !!coding.problem_name ||
+          !!coding.problem_url ||
+          !!coding.topic ||
+          !!coding.notes;
+
+        if (!hasAnyInput) {
+          return {
+            valid: false,
+            empty: true,
+          };
+        }
+
+        if (!coding.problem_name) {
+          this._setFieldState(
+            "coding_problem_name",
+            "Error",
+            "Problem name is required"
+          );
+          model.setProperty(
+            "/sectionErrors/coding",
+            "Problem name is required"
+          );
+          model.setProperty("/sectionErrorVisible/coding", true);
+          return {
+            valid: false,
+            empty: false,
+          };
+        }
+
+        return {
+          valid: true,
+          empty: false,
+        };
+      },
+
+      onAddCodingProblem: function () {
+        const model = this.getView().getModel("form");
+        const coding = model.getProperty("/entry/coding");
+        const codingProblems =
+          model.getProperty("/entry/coding_problems") || [];
+
+        const validation = this._validateCodingProblem();
+
+        if (!validation.valid) {
+          return;
+        }
+
+        codingProblems.push({
+          platform_id: coding.platform_id ? Number(coding.platform_id) : null,
+          problem_name: coding.problem_name,
+          problem_url: coding.problem_url || null,
+          difficulty: coding.difficulty || "UNKNOWN",
+          topic: coding.topic || null,
+          solved: coding.solved,
+          notes: coding.notes || null,
+        });
+
+        model.setProperty("/entry/coding_problems", codingProblems);
+
+        model.setProperty("/entry/coding", {
+          platform_id: "",
+          problem_name: "",
+          problem_url: "",
+          difficulty: "UNKNOWN",
+          topic: "",
+          solved: true,
+          notes: "",
+        });
+
+        this._clearCodingErrors();
+
+        MessageToast.show("Coding problem added");
+      },
+
+      onRemoveCodingProblem: function (event) {
+        const model = this.getView().getModel("form");
+        const path = event.getSource().getBindingContext("form").getPath();
+        const index = Number(path.split("/").pop());
+
+        const codingProblems =
+          model.getProperty("/entry/coding_problems") || [];
+        codingProblems.splice(index, 1);
+
+        model.setProperty("/entry/coding_problems", codingProblems);
+
+        MessageToast.show("Coding problem removed");
+      },
+
+      onSaveCoding: function () {
+        const model = this.getView().getModel("form");
+        const coding = model.getProperty("/entry/coding");
+
+        const hasUnaddedInput =
+          !!coding.platform_id ||
+          !!coding.problem_name ||
+          !!coding.problem_url ||
+          !!coding.topic ||
+          !!coding.notes;
+
+        if (hasUnaddedInput) {
+          model.setProperty(
+            "/sectionErrors/coding",
+            "You have unadded coding input. Click Add Coding Problem or clear the fields."
+          );
+          model.setProperty("/sectionErrorVisible/coding", true);
+          return;
+        }
+
+        this._clearCodingErrors();
+
+        model.setProperty("/sectionSaved/coding", true);
+        model.setProperty("/sectionEnabled/coding", false);
+        model.setProperty("/sectionEnabled/journal", true);
+        model.setProperty("/selectedTab", "journal");
+
+        MessageToast.show("Coding saved");
+      },
+
+      onSkipCoding: function () {
+        const model = this.getView().getModel("form");
+
+        model.setProperty("/entry/coding", {
+          platform_id: "",
+          problem_name: "",
+          problem_url: "",
+          difficulty: "UNKNOWN",
+          topic: "",
+          solved: true,
+          notes: "",
+        });
+
+        model.setProperty("/entry/coding_problems", []);
+
+        this._clearCodingErrors();
+
+        model.setProperty("/sectionSaved/coding", true);
+        model.setProperty("/sectionEnabled/coding", false);
+        model.setProperty("/sectionEnabled/journal", true);
+        model.setProperty("/selectedTab", "journal");
+
+        MessageToast.show("Coding skipped");
+      },
+
+      _clearJournalErrors: function () {
+        const model = this.getView().getModel("form");
+
+        model.setProperty("/sectionErrors/journal", "");
+        model.setProperty("/sectionErrorVisible/journal", false);
+
+        this._setFieldState("diet_notes", "None", "");
+        this._setFieldState("office_work_notes", "None", "");
+        this._setFieldState("general_notes", "None", "");
+      },
+
+      _validateJournal: function () {
+        const model = this.getView().getModel("form");
+        const entry = model.getProperty("/entry");
+
+        let isValid = true;
+        let errors = [];
+
+        this._clearJournalErrors();
+
+        if (!entry.diet_notes || entry.diet_notes.trim() === "") {
+          this._setFieldState("diet_notes", "Error", "Diet notes are required");
+          errors.push("Diet notes are required");
+          isValid = false;
+        }
+
+        if (!entry.office_work_notes || entry.office_work_notes.trim() === "") {
+          this._setFieldState(
+            "office_work_notes",
+            "Error",
+            "Office work notes are required"
+          );
+          errors.push("Office work notes are required");
+          isValid = false;
+        }
+
+        if (!entry.general_notes || entry.general_notes.trim() === "") {
+          this._setFieldState(
+            "general_notes",
+            "Error",
+            "General notes are required"
+          );
+          errors.push("General notes are required");
+          isValid = false;
+        }
+
+        if (!isValid) {
+          model.setProperty("/sectionErrors/journal", errors.join(". "));
+          model.setProperty("/sectionErrorVisible/journal", true);
+        }
+
+        return isValid;
+      },
+
+      onSaveJournal: function () {
+        const model = this.getView().getModel("form");
+
+        const isValid = this._validateJournal();
+
+        if (!isValid) {
+          return;
+        }
+
+        model.setProperty("/sectionSaved/journal", true);
+        model.setProperty("/sectionEnabled/journal", false);
+
+        MessageToast.show("Journal saved. Ready for preview.");
+      },
+
+
+      
 
       // ---------------------------------------------------------------------------------------------------------------------------------
       // ---------------------------------------------------------------------------------------------------------------------------------
