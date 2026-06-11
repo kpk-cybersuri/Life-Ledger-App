@@ -106,6 +106,18 @@ sap.ui.define(
               state: "None",
               text: "",
             },
+            lecture_total_duration_minutes: {
+              state: "None",
+              text: "",
+            },
+            lecture_watched_minutes: {
+              state: "None",
+              text: "",
+            },
+            lecture_progress_percent: {
+              state: "None",
+              text: "",
+            },
           },
 
           entry: {
@@ -128,12 +140,29 @@ sap.ui.define(
             },
 
             expenses: [],
+
+            lecture: {
+              lecture_id: "",
+              subject_id: "",
+              lecture_title: "",
+              source_platform: "",
+              lecture_url: "",
+              total_duration_minutes: "",
+              watched_minutes: "",
+              progress_percent: "",
+              completed_today: false,
+              notes: "",
+            },
+
+            lectures: [],
           },
         };
 
         const lookupData = {
           locations: [],
           expenseCategories: [],
+          studySubjects: [],
+          incompleteLectures: [],
         };
 
         this.getView().setModel(new JSONModel(formData), "form");
@@ -340,6 +369,11 @@ sap.ui.define(
 
         if (selectedKey === "expense") {
           this._loadExpenseCategories();
+        }
+
+        if (selectedKey === "lecture") {
+          this._loadStudySubjects();
+          this._loadIncompleteLectures();
         }
       },
 
@@ -612,6 +646,9 @@ sap.ui.define(
         model.setProperty("/sectionEnabled/expense", false);
         model.setProperty("/sectionEnabled/lecture", true);
 
+        this._loadStudySubjects();
+        this._loadIncompleteLectures();
+
         model.setProperty("/selectedTab", "lecture");
 
         MessageToast.show("Expense saved");
@@ -681,6 +718,312 @@ sap.ui.define(
         model.setProperty("/entry/expenses", expenses);
 
         MessageToast.show("Expense removed");
+      },
+
+      _loadStudySubjects: async function () {
+        const lookupModel = this.getView().getModel("lookup");
+
+        const existingData = lookupModel.getProperty("/studySubjects");
+        if (existingData && existingData.length > 0) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            Config.API_BASE_URL + "/lookups/study-subjects",
+            {
+              method: "GET",
+              headers: Auth.getAuthHeaders(),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.detail || "Failed to load study subjects");
+          }
+
+          lookupModel.setProperty("/studySubjects", data);
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
+      },
+
+      _loadIncompleteLectures: async function () {
+        const lookupModel = this.getView().getModel("lookup");
+
+        try {
+          const response = await fetch(
+            Config.API_BASE_URL + "/lectures/incomplete",
+            {
+              method: "GET",
+              headers: Auth.getAuthHeaders(),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              data.detail || "Failed to load incomplete lectures"
+            );
+          }
+
+          lookupModel.setProperty("/incompleteLectures", data);
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
+      },
+
+      _clearLectureErrors: function () {
+        const model = this.getView().getModel("form");
+
+        model.setProperty("/sectionErrors/lecture", "");
+        model.setProperty("/sectionErrorVisible/lecture", false);
+
+        this._setFieldState("lecture_total_duration_minutes", "None", "");
+        this._setFieldState("lecture_watched_minutes", "None", "");
+        this._setFieldState("lecture_progress_percent", "None", "");
+      },
+
+      _validateLectureActivity: function () {
+        const model = this.getView().getModel("form");
+        const lecture = model.getProperty("/entry/lecture");
+
+        this._clearLectureErrors();
+
+        const hasAnyInput =
+          !!lecture.lecture_id ||
+          !!lecture.subject_id ||
+          !!lecture.lecture_title ||
+          !!lecture.source_platform ||
+          !!lecture.lecture_url ||
+          !!lecture.total_duration_minutes ||
+          !!lecture.watched_minutes ||
+          !!lecture.progress_percent ||
+          !!lecture.notes;
+
+        if (!hasAnyInput) {
+          return {
+            valid: false,
+            empty: true,
+          };
+        }
+
+        const hasExistingLecture = !!lecture.lecture_id;
+        const hasNewLecture = !!lecture.lecture_title;
+
+        if (!hasExistingLecture && !hasNewLecture) {
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "Enter existing Lecture ID or New Lecture Title"
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return {
+            valid: false,
+            empty: false,
+          };
+        }
+
+        if (hasExistingLecture && hasNewLecture) {
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "Use either existing Lecture ID or New Lecture Title, not both"
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return {
+            valid: false,
+            empty: false,
+          };
+        }
+
+        if (!lecture.watched_minutes && !lecture.progress_percent) {
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "Enter watched minutes or progress percent"
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return {
+            valid: false,
+            empty: false,
+          };
+        }
+
+        if (lecture.watched_minutes && Number(lecture.watched_minutes) < 0) {
+          this._setFieldState(
+            "lecture_watched_minutes",
+            "Error",
+            "Watched minutes cannot be negative"
+          );
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "Watched minutes cannot be negative"
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return {
+            valid: false,
+            empty: false,
+          };
+        }
+
+        if (
+          lecture.progress_percent &&
+          (Number(lecture.progress_percent) < 0 ||
+            Number(lecture.progress_percent) > 100)
+        ) {
+          this._setFieldState(
+            "lecture_progress_percent",
+            "Error",
+            "Progress percent must be between 0 and 100"
+          );
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "Progress percent must be between 0 and 100"
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return {
+            valid: false,
+            empty: false,
+          };
+        }
+
+        if (hasNewLecture) {
+          if (!lecture.subject_id) {
+            model.setProperty(
+              "/sectionErrors/lecture",
+              "Subject is required for new lecture"
+            );
+            model.setProperty("/sectionErrorVisible/lecture", true);
+            return {
+              valid: false,
+              empty: false,
+            };
+          }
+
+          if (
+            !lecture.total_duration_minutes ||
+            Number(lecture.total_duration_minutes) <= 0
+          ) {
+            this._setFieldState(
+              "lecture_total_duration_minutes",
+              "Error",
+              "Total duration is required for new lecture"
+            );
+            model.setProperty(
+              "/sectionErrors/lecture",
+              "Total duration is required for new lecture"
+            );
+            model.setProperty("/sectionErrorVisible/lecture", true);
+            return {
+              valid: false,
+              empty: false,
+            };
+          }
+        }
+
+        return {
+          valid: true,
+          empty: false,
+        };
+      },
+
+      onAddLecture: function () {
+        const model = this.getView().getModel("form");
+        const lecture = model.getProperty("/entry/lecture");
+        const lectures = model.getProperty("/entry/lectures") || [];
+
+        const validation = this._validateLectureActivity();
+
+        if (!validation.valid) {
+          return;
+        }
+
+        lectures.push({
+          lecture_id: lecture.lecture_id ? Number(lecture.lecture_id) : null,
+          subject_id: lecture.subject_id ? Number(lecture.subject_id) : null,
+          lecture_title: lecture.lecture_title || null,
+          source_platform: lecture.source_platform || null,
+          lecture_url: lecture.lecture_url || null,
+          total_duration_minutes: lecture.total_duration_minutes
+            ? Number(lecture.total_duration_minutes)
+            : null,
+          watched_minutes: lecture.watched_minutes
+            ? Number(lecture.watched_minutes)
+            : null,
+          progress_percent: lecture.progress_percent
+            ? Number(lecture.progress_percent)
+            : null,
+          completed_today: lecture.completed_today,
+          notes: lecture.notes || null,
+        });
+
+        model.setProperty("/entry/lectures", lectures);
+
+        model.setProperty("/entry/lecture", {
+          lecture_id: "",
+          subject_id: "",
+          lecture_title: "",
+          source_platform: "",
+          lecture_url: "",
+          total_duration_minutes: "",
+          watched_minutes: "",
+          progress_percent: "",
+          completed_today: false,
+          notes: "",
+        });
+
+        this._clearLectureErrors();
+
+        MessageToast.show("Lecture activity added");
+      },
+
+      onRemoveLecture: function (event) {
+        const model = this.getView().getModel("form");
+        const path = event.getSource().getBindingContext("form").getPath();
+        const index = Number(path.split("/").pop());
+
+        const lectures = model.getProperty("/entry/lectures") || [];
+        lectures.splice(index, 1);
+
+        model.setProperty("/entry/lectures", lectures);
+
+        MessageToast.show("Lecture activity removed");
+      },
+
+      onSaveLecture: function () {
+        const model = this.getView().getModel("form");
+        const currentLecture = model.getProperty("/entry/lecture");
+
+        const hasUnaddedInput =
+          !!currentLecture.lecture_id ||
+          !!currentLecture.subject_id ||
+          !!currentLecture.lecture_title ||
+          !!currentLecture.source_platform ||
+          !!currentLecture.lecture_url ||
+          !!currentLecture.total_duration_minutes ||
+          !!currentLecture.watched_minutes ||
+          !!currentLecture.progress_percent ||
+          !!currentLecture.notes;
+
+        if (hasUnaddedInput) {
+          model.setProperty(
+            "/sectionErrors/lecture",
+            "You have unadded lecture input. Click Add Lecture Activity or clear the fields."
+          );
+          model.setProperty("/sectionErrorVisible/lecture", true);
+          return;
+        }
+
+        this._clearLectureErrors();
+
+        model.setProperty("/sectionSaved/lecture", true);
+
+        model.setProperty("/sectionEnabled/lecture", false);
+        model.setProperty("/sectionEnabled/coding", true);
+
+        model.setProperty("/selectedTab", "coding");
+
+        MessageToast.show("Lecture saved");
       },
 
       // ---------------------------------------------------------------------------------------------------------------------------------

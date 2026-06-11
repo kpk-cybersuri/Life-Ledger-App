@@ -168,10 +168,150 @@
                             </VBox>
                         </IconTabFilter>
 
-                        <IconTabFilter key="lecture" text="Lecture" enabled="{form>/sectionEnabled/lecture}">
+                        <!-- <IconTabFilter key="lecture" text="Lecture" enabled="{form>/sectionEnabled/lecture}">
                             <VBox class="sapUiMediumMargin">
                                 <Title text="Lecture" level="H3" />
                                 <Text text="Lecture section will be built later." />
+                            </VBox>
+                        </IconTabFilter> -->
+
+                        <IconTabFilter key="lecture" text="Lecture" enabled="{form>/sectionEnabled/lecture}">
+
+                            <VBox class="sapUiMediumMargin">
+
+                                <Title text="Lecture" level="H3" />
+
+                                <Text text="Optional section. Add one or more lecture activities, or leave empty and save to continue." />
+
+                                <Title text="Incomplete Lectures" level="H4" class="sapUiMediumMarginTop" />
+
+                                <Table items="{lookup>/incompleteLectures}" width="900px">
+
+                                    <columns>
+                                        <Column>
+                                            <Text text="ID" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Title" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Subject" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Total" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Watched" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Remaining" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Progress %" />
+                                        </Column>
+                                    </columns>
+
+                                    <items>
+                                        <ColumnListItem>
+                                            <cells>
+                                                <Text text="{lookup>lecture_id}" />
+                                                <Text text="{lookup>lecture_title}" />
+                                                <Text text="{lookup>subject_name}" />
+                                                <Text text="{lookup>total_duration_minutes}" />
+                                                <Text text="{lookup>watched_minutes_total}" />
+                                                <Text text="{lookup>remaining_minutes}" />
+                                                <Text text="{lookup>progress_percent}" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+
+                                <Title text="Add Lecture Activity" level="H4" class="sapUiLargeMarginTop" />
+
+                                <Label text="Existing Lecture ID" />
+                                <Input value="{form>/entry/lecture/lecture_id}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" placeholder="Use ID from incomplete lectures table" />
+
+                                <Label text="New Lecture Title" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/lecture_title}" width="500px" enabled="{form>/sectionEnabled/lecture}" />
+
+                                <Label text="Subject" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/lecture/subject_id}" width="300px" enabled="{form>/sectionEnabled/lecture}" items="{lookup>/studySubjects}">
+                                    <core:Item key="{lookup>id}" text="{lookup>name}" />
+                                </Select>
+
+                                <Label text="Source Platform" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/source_platform}" width="300px" enabled="{form>/sectionEnabled/lecture}" placeholder="YouTube / Udemy / Other" />
+
+                                <Label text="Lecture URL" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/lecture_url}" width="500px" enabled="{form>/sectionEnabled/lecture}" />
+
+                                <Label text="Total Duration Minutes" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/total_duration_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" valueState="{form>/fieldState/lecture_total_duration_minutes/state}" valueStateText="{form>/fieldState/lecture_total_duration_minutes/text}" />
+
+                                <Label text="Watched Minutes Today" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/watched_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" valueState="{form>/fieldState/lecture_watched_minutes/state}" valueStateText="{form>/fieldState/lecture_watched_minutes/text}" />
+
+                                <Label text="Progress Percent" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/lecture/progress_percent}" type="Number" width="300px" enabled="{form>/sectionEnabled/lecture}" valueState="{form>/fieldState/lecture_progress_percent/state}" valueStateText="{form>/fieldState/lecture_progress_percent/text}" />
+
+                                <CheckBox text="Completed Today" selected="{form>/entry/lecture/completed_today}" enabled="{form>/sectionEnabled/lecture}" class="sapUiSmallMarginTop" />
+
+                                <Label text="Notes" class="sapUiSmallMarginTop" />
+                                <TextArea value="{form>/entry/lecture/notes}" rows="3" width="600px" enabled="{form>/sectionEnabled/lecture}" />
+
+                                <Button text="Add Lecture Activity" class="sapUiMediumMarginTop" enabled="{form>/sectionEnabled/lecture}" press=".onAddLecture" />
+
+                                <Title text="Added Lecture Activities" level="H4" class="sapUiLargeMarginTop" />
+
+                                <Table items="{form>/entry/lectures}" width="900px">
+
+                                    <columns>
+                                        <Column>
+                                            <Text text="Lecture ID" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="New Title" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Watched" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Progress" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Completed" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Notes" />
+                                        </Column>
+                                        <Column>
+                                            <Text text="Action" />
+                                        </Column>
+                                    </columns>
+
+                                    <items>
+                                        <ColumnListItem>
+                                            <cells>
+                                                <Text text="{form>lecture_id}" />
+                                                <Text text="{form>lecture_title}" />
+                                                <Text text="{form>watched_minutes}" />
+                                                <Text text="{form>progress_percent}" />
+                                                <Text text="{form>completed_today}" />
+                                                <Text text="{form>notes}" />
+                                                <Button text="Remove" type="Reject" press=".onRemoveLecture" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+
+                                <MessageStrip text="{form>/sectionErrors/lecture}" type="Error" visible="{form>/sectionErrorVisible/lecture}" showIcon="false" class="sapUiSmallMarginTop" />
+
+                                <HBox class="sapUiMediumMarginTop">
+                                    <Button text="Save Lecture" type="Emphasized" enabled="{form>/sectionEnabled/lecture}" press=".onSaveLecture" />
+
+                                    <Text text="Lecture Saved" visible="{form>/sectionSaved/lecture}" class="sapUiSmallMarginBegin" />
+                                </HBox>
+
                             </VBox>
                         </IconTabFilter>
 
