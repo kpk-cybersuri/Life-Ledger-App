@@ -10,7 +10,8 @@ from sqlalchemy import (
     Numeric,
     TIMESTAMP,
     ForeignKey,
-    Enum
+    Enum,
+    DateTime    
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -195,3 +196,22 @@ class CodingProblem(Base):
 
     daily_entry = relationship("DailyEntry", back_populates="coding_problems")
     platform = relationship("CodingPlatform")
+
+
+class DeadlineTarget(Base):
+    __tablename__ = "deadline_targets"
+
+    target_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    user_id = Column(BigInteger, ForeignKey("users.user_id"), nullable=False)
+
+    title = Column(String(150), nullable=False)
+    description = Column(Text, nullable=True)
+
+    target_datetime = Column(DateTime, nullable=False)
+
+    status = Column(String(20), nullable=False, default="ACTIVE")
+
+    created_at = Column(DateTime, nullable=False, server_default=func.now())
+    updated_at = Column(DateTime, nullable=True, onupdate=func.now())
+
+    user = relationship("User")

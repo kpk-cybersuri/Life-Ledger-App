@@ -99,6 +99,10 @@ sap.ui.define(
         Auth.clearToken();
         this.getOwnerComponent().getRouter().navTo("Login");
       },
+
+      onHome: function () {
+        this.getOwnerComponent().getRouter().navTo("Home");
+      },
     });
   }
 );

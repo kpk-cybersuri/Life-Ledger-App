@@ -1,0 +1,47 @@
+<mvc:View controllerName="lifeledgerui1.controller.Home"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page title="LifeLedger Home" enableScrolling="true">
+
+        <headerContent>
+            <Button text="Daily Form" press=".onOpenDailyForm" />
+            <Button text="Entries" press=".onOpenEntries" />
+            <Button text="Lectures" press=".onOpenLectures" />
+            <Button text="Deadlines" press=".onOpenDeadlines" />
+            <Button text="Logout" type="Reject" press=".onLogout" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <Title text="Today" level="H2" />
+
+                <VBox class="sapUiMediumMarginTop sapUiMediumMarginBottom">
+                    <Title text="Quote" level="H3" />
+                    <Text text="{home>/quoteText}" wrapping="true" />
+                    <Text text="{home>/quoteAuthor}" />
+                    <Text text="{home>/quoteSource}" />
+                    <Button text="Refresh Quote" class="sapUiSmallMarginTop" press=".onRefreshQuote" />
+                </VBox>
+
+                <Title text="Apps" level="H3" />
+
+                <VBox width="100%" class="sapUiSmallMarginTop">
+
+                    <Button text="Fill / Post Daily Entry" width="300px" press=".onOpenDailyForm" />
+
+                    <Button text="Daily Entry List" width="300px" class="sapUiSmallMarginTop" press=".onOpenEntries" />
+
+                    <Button text="Incomplete Lectures Report" width="300px" class="sapUiSmallMarginTop" press=".onOpenLectures" />
+
+                    <Button text="Upcoming Deadlines / Countdowns" width="300px" class="sapUiSmallMarginTop" press=".onOpenDeadlines" />
+
+                </VBox>
+
+            </VBox>
+        </content>
+
+    </Page>
+
+</mvc:View>

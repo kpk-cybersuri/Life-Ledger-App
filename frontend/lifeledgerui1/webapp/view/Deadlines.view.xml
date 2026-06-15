@@ -1,0 +1,56 @@
+<mvc:View controllerName="lifeledgerui1.controller.Deadlines"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page title="Upcoming Deadlines / Countdowns" enableScrolling="true">
+
+        <headerContent>
+            <Button text="Home" press=".onHome" />
+            <Button text="Create" type="Emphasized" press=".onOpenCreateDialog" />
+            <Button text="Refresh" press=".onRefresh" />
+            <Button text="Logout" type="Reject" press=".onLogout" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <Text text="Active deadlines. Timers update every second." />
+
+                <List items="{deadlines>/items}" width="100%" class="sapUiMediumMarginTop">
+
+                    <items>
+                        <CustomListItem>
+                            <HBox width="100%" justifyContent="SpaceBetween" alignItems="Center" renderType="Bare">
+
+                                <VBox width="65%" class="sapUiSmallMargin">
+                                    <Title text="{deadlines>title}" level="H3" />
+                                    <Text text="{deadlines>description}" wrapping="true" />
+                                    <Text text="{deadlines>targetDisplay}" />
+                                    <Text text="{deadlines>elapsedText}" />
+                                </VBox>
+
+                                <VBox width="30%" alignItems="End" class="sapUiSmallMarginEnd">
+                                    <Title text="{deadlines>remainingText}" level="H2" />
+                                    <Text text="{deadlines>status}" />
+
+                                    <HBox>
+                                        <Button text="Complete" press=".onCompleteDeadline" />
+
+                                        <Button text="Delete" type="Reject" class="sapUiSmallMarginBegin" press=".onDeleteDeadline" />
+                                    </HBox>
+                                </VBox>
+
+                            </HBox>
+                        </CustomListItem>
+
+                    </items>
+
+                </List>
+
+            </VBox>
+        </content>
+
+    </Page>
+
+</mvc:View>

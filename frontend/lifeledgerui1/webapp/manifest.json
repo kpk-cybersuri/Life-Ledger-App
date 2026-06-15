@@ -89,6 +89,21 @@
           "name": "DailyEntryDetail",
           "pattern": "daily-entry-detail/{entry_id}",
           "target": "DailyEntryDetail"
+        },
+        {
+          "name": "Home",
+          "pattern": "home",
+          "target": "Home"
+        },
+        {
+          "name": "IncompleteLecturesReport",
+          "pattern": "incomplete-lectures",
+          "target": "IncompleteLecturesReport"
+        },
+        {
+          "name": "Deadlines",
+          "pattern": "deadlines",
+          "target": "Deadlines"
         }
       ],
       "targets": {
@@ -114,6 +129,24 @@
           "viewType": "XML",
           "viewName": "DailyEntryDetail",
           "viewId": "DailyEntryDetail",
+          "transition": "slide"
+        },
+        "Home": {
+          "viewType": "XML",
+          "viewName": "Home",
+          "viewId": "Home",
+          "transition": "slide"
+        },
+        "IncompleteLecturesReport": {
+          "viewType": "XML",
+          "viewName": "IncompleteLecturesReport",
+          "viewId": "IncompleteLecturesReport",
+          "transition": "slide"
+        },
+        "Deadlines": {
+          "viewType": "XML",
+          "viewName": "Deadlines",
+          "viewId": "Deadlines",
           "transition": "slide"
         }
       },

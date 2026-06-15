@@ -1725,8 +1725,14 @@ sap.ui.define(
               const today = this._getTodayDate();
 
               if (payload.entry_date === today) {
-                this.getOwnerComponent().getRouter().navTo("DailyEntryList");
+                MessageToast.show(
+                  "Today's entry submitted successfully. Opening Home."
+                );
+                this.getOwnerComponent().getRouter().navTo("Home");
               } else {
+                MessageToast.show(
+                  "Previous date entry saved. Today's entry is still pending."
+                );
                 this._resetFormForNextEntry();
               }
             }.bind(this),
@@ -1740,9 +1746,66 @@ sap.ui.define(
         this._initModels();
         this._loadLocations();
 
-        MessageToast.show(
-          "Previous date entry saved. You can now enter another date."
+        // MessageToast.show(
+        //   "Previous date entry saved. You can now enter another date."
+        // );
+      },
+
+      _canLeaveToOtherApps: async function () {
+        const response = await fetch(
+          Config.API_BASE_URL + "/daily-entries/today",
+          {
+            method: "GET",
+            headers: Auth.getAuthHeaders(),
+          }
         );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || "Failed to check today's entry");
+        }
+
+        if (data.exists !== true) {
+          MessageToast.show(
+            "Please check other apps after filling today's entry.",
+            {
+              duration: 5000,
+              width: "30em",
+            }
+          );
+          return false;
+        }
+
+        return true;
+      },
+
+      onOpenHome: async function () {
+        try {
+          const canLeave = await this._canLeaveToOtherApps();
+
+          if (!canLeave) {
+            return;
+          }
+
+          this.getOwnerComponent().getRouter().navTo("Home");
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
+      },
+
+      onOpenList: async function () {
+        try {
+          const canLeave = await this._canLeaveToOtherApps();
+
+          if (!canLeave) {
+            return;
+          }
+
+          this.getOwnerComponent().getRouter().navTo("DailyEntryList");
+        } catch (error) {
+          MessageBox.error(error.message);
+        }
       },
 
       // ---------------------------------------------------------------------------------------------------------------------------------

@@ -107,3 +107,16 @@ class TokenResponse(BaseModel):
     token_type: str
     user_id: int
     username: str
+
+
+class DeadlineTargetCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=150)
+    description: Optional[str] = None
+    target_datetime: datetime
+
+
+class DeadlineTargetUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, max_length=150)
+    description: Optional[str] = None
+    target_datetime: Optional[datetime] = None
+    status: Optional[Literal["ACTIVE", "COMPLETED", "CANCELLED"]] = None

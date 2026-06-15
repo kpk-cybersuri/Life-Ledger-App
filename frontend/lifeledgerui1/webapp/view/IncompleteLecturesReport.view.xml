@@ -1,0 +1,73 @@
+<mvc:View controllerName="lifeledgerui1.controller.IncompleteLecturesReport"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page title="Incomplete Lectures" enableScrolling="true">
+
+        <headerContent>
+            <Button text="Home" press=".onHome" />
+            <Button text="Refresh" press=".onRefresh" />
+            <Button text="Logout" type="Reject" press=".onLogout" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <Text text="Sorted by easiest to complete first: lowest remaining minutes, then highest progress." />
+
+                <Table items="{lectures>/items}" width="100%" growing="true" growingThreshold="20">
+
+                    <columns>
+                        <Column>
+                            <Text text="ID" />
+                        </Column>
+                        <Column>
+                            <Text text="Title" />
+                        </Column>
+                        <Column>
+                            <Text text="Subject" />
+                        </Column>
+                        <Column>
+                            <Text text="Platform" />
+                        </Column>
+                        <Column>
+                            <Text text="Total" />
+                        </Column>
+                        <Column>
+                            <Text text="Watched" />
+                        </Column>
+                        <Column>
+                            <Text text="Remaining" />
+                        </Column>
+                        <Column>
+                            <Text text="Progress %" />
+                        </Column>
+                        <Column>
+                            <Text text="URL" />
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{lectures>lecture_id}" />
+                                <Text text="{lectures>lecture_title}" />
+                                <Text text="{lectures>subject_name}" />
+                                <Text text="{lectures>source_platform}" />
+                                <Text text="{lectures>total_duration_minutes}" />
+                                <Text text="{lectures>watched_minutes_total}" />
+                                <Text text="{lectures>remaining_minutes}" />
+                                <Text text="{lectures>progress_percent}" />
+                                <Link text="Open" href="{lectures>lecture_url}" target="_blank" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+
+                </Table>
+
+            </VBox>
+        </content>
+
+    </Page>
+
+</mvc:View>

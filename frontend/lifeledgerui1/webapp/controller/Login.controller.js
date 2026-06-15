@@ -74,10 +74,13 @@ sap.ui.define(
           }
 
           if (todayData.exists === true) {
-            this.getOwnerComponent().getRouter().navTo("DailyEntryList");
+            MessageToast.show("Today's entry already exists. Opening Home.");
+            this.getOwnerComponent().getRouter().navTo("Home");
           } else {
+            MessageToast.show("Please fill today's Journal Entry.");
             this.getOwnerComponent().getRouter().navTo("DailyEntryForm");
           }
+          
         } catch (error) {
           MessageBox.error(error.message);
         }

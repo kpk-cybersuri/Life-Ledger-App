@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from fastapi import FastAPI, Depends, HTTPException
@@ -13,6 +13,9 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError
 
 from fastapi import Query
+
+import urllib.request
+import json
 
 from app.security import (
     hash_password,
@@ -32,7 +35,8 @@ from app.models import (
     CodingPlatform,
     DailyEntry,
     DailyExpense,
-    CodingProblem
+    CodingProblem,
+    DeadlineTarget
 )
 from app.schemas import (
     LoginRequest,
@@ -42,7 +46,9 @@ from app.schemas import (
     LookupItem,
     TokenResponse,
     RegisterRequest,
-    LectureCreate
+    LectureCreate,
+    DeadlineTargetCreate,
+    DeadlineTargetUpdate
 )
 
 app = FastAPI(title="LifeLedger API")
@@ -688,6 +694,13 @@ def list_incomplete_lectures(
             "progress_percent": progress_percent
         })
 
+    result.sort(
+        key=lambda item: (
+            item["remaining_minutes"],
+            -item["progress_percent"]
+        )
+    )
+
     return result
 
 
@@ -832,4 +845,176 @@ def get_daily_entry_details(
             }
             for row in coding_problems
         ]
+    }
+
+
+# ------------ QUOTES API --------------------------------------------------
+
+@app.get("/quotes/motivational")
+def get_motivational_quote(current_user: User = Depends(get_current_user)):
+    try:
+        url = "https://zenquotes.io/api/random"
+
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "LifeLedgerLocalApp/1.0"
+            }
+        )
+
+        with urllib.request.urlopen(request, timeout=5) as response:
+            raw_data = response.read().decode("utf-8")
+            data = json.loads(raw_data)
+
+        if not data or not isinstance(data, list):
+            raise Exception("Invalid quote response")
+
+        quote_item = data[0]
+
+        return {
+            "quote": quote_item.get("q", "Keep going."),
+            "author": quote_item.get("a", "Unknown"),
+            "source": "ZenQuotes"
+        }
+
+    except Exception:
+        return {
+            "quote": "Discipline is choosing what you want most over what you want now.",
+            "author": "LifeLedger",
+            "source": "Fallback"
+        }
+
+# -------------------------------------------------------------------
+
+# ----------- DEADLINES APIS ----------------------------------------
+
+
+@app.get("/deadlines")
+def list_deadlines(
+    include_inactive: bool = False,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    query = db.query(DeadlineTarget).filter(
+        DeadlineTarget.user_id == current_user.user_id
+    )
+
+    if not include_inactive:
+        query = query.filter(DeadlineTarget.status == "ACTIVE")
+
+    rows = query.order_by(DeadlineTarget.target_datetime.asc()).all()
+
+    return [
+        {
+            "target_id": row.target_id,
+            "title": row.title,
+            "description": row.description,
+            "target_datetime": row.target_datetime,
+            "status": row.status,
+            "created_at": row.created_at,
+            "updated_at": row.updated_at
+        }
+        for row in rows
+    ]
+
+
+@app.post("/deadlines")
+def create_deadline(
+    payload: DeadlineTargetCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if payload.target_datetime <= datetime.now():
+        raise HTTPException(
+            status_code=400,
+            detail="Target datetime must be in the future"
+        )
+
+    row = DeadlineTarget(
+        user_id=current_user.user_id,
+        title=payload.title.strip(),
+        description=payload.description,
+        target_datetime=payload.target_datetime,
+        status="ACTIVE"
+    )
+
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+
+    return {
+        "target_id": row.target_id,
+        "title": row.title,
+        "description": row.description,
+        "target_datetime": row.target_datetime,
+        "status": row.status,
+        "created_at": row.created_at
+    }
+
+
+@app.patch("/deadlines/{target_id}")
+def update_deadline(
+    target_id: int,
+    payload: DeadlineTargetUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    row = db.query(DeadlineTarget).filter(
+        DeadlineTarget.target_id == target_id,
+        DeadlineTarget.user_id == current_user.user_id
+    ).first()
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Deadline not found")
+
+    if payload.title is not None:
+        row.title = payload.title.strip()
+
+    if payload.description is not None:
+        row.description = payload.description
+
+    if payload.target_datetime is not None:
+        if payload.target_datetime <= datetime.now():
+            raise HTTPException(
+                status_code=400,
+                detail="Target datetime must be in the future"
+            )
+        row.target_datetime = payload.target_datetime
+
+    if payload.status is not None:
+        row.status = payload.status
+
+    db.commit()
+    db.refresh(row)
+
+    return {
+        "target_id": row.target_id,
+        "title": row.title,
+        "description": row.description,
+        "target_datetime": row.target_datetime,
+        "status": row.status,
+        "created_at": row.created_at,
+        "updated_at": row.updated_at
+    }
+
+
+@app.delete("/deadlines/{target_id}")
+def delete_deadline(
+    target_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    row = db.query(DeadlineTarget).filter(
+        DeadlineTarget.target_id == target_id,
+        DeadlineTarget.user_id == current_user.user_id
+    ).first()
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Deadline not found")
+
+    db.delete(row)
+    db.commit()
+
+    return {
+        "message": "Deadline deleted"
     }

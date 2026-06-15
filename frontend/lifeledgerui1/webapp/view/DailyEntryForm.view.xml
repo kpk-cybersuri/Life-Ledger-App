@@ -6,6 +6,7 @@
     <Page title="Daily Entry Form">
 
         <headerContent>
+            <Button text="Home" press=".onOpenHome" />
             <Button text="List" press=".onGoToList" />
             <Button text="Logout" type="Reject" press=".onLogout" />
         </headerContent>
