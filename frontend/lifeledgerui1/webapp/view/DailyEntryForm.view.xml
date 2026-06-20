@@ -80,8 +80,8 @@
                                 <Label text="Short Video Minutes" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/short_video_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_minutes/state}" valueStateText="{form>/fieldState/short_video_minutes/text}" />
 
-                                <Label text="Short Video Count Estimate" class="sapUiSmallMarginTop" />
-                                <Input value="{form>/entry/short_video_count_estimate}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_count_estimate/state}" valueStateText="{form>/fieldState/short_video_count_estimate/text}" />
+                                <!-- <Label text="Short Video Count Estimate" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/short_video_count_estimate}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_count_estimate/state}" valueStateText="{form>/fieldState/short_video_count_estimate/text}" /> -->
 
                                 <MessageStrip text="{form>/sectionErrors/lifestyle}" type="Error" visible="{form>/sectionErrorVisible/lifestyle}" showIcon="false" class="sapUiSmallMarginTop" />
 

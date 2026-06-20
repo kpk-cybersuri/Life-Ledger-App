@@ -1,0 +1,18 @@
+---------------------------------------------------------------------------------------------------------------------------
+DDL Changes to remove short_video_count_estimate column soon 
+------------------------------------------------------------
+Command:
+ALTER TABLE daily_entries
+DROP COLUMN short_video_count_estimate;
+
+Checklist:
+
+models.py
+schemas.py
+main.py
+DailyEntryForm.controller.js
+DailyEntryForm.view.xml
+DailyEntryList.view.xml
+DailyEntryDetail.view.xml
+
+-------------------------------------------------------------------------

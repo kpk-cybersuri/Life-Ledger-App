@@ -107,10 +107,10 @@ sap.ui.define(
               state: "None",
               text: "",
             },
-            short_video_count_estimate: {
-              state: "None",
-              text: "",
-            },
+            // short_video_count_estimate: {
+            //   state: "None",
+            //   text: "",
+            // },
             expense_amount: {
               state: "None",
               text: "",
@@ -155,7 +155,7 @@ sap.ui.define(
             masturbation_count: "",
             screen_time_minutes: "",
             short_video_minutes: "",
-            short_video_count_estimate: "",
+            short_video_count_estimate: null,
 
             expense: {
               expense_category_id: "",
@@ -478,7 +478,7 @@ sap.ui.define(
         this._setFieldState("masturbation_count", "None", "");
         this._setFieldState("screen_time_minutes", "None", "");
         this._setFieldState("short_video_minutes", "None", "");
-        this._setFieldState("short_video_count_estimate", "None", "");
+        // this._setFieldState("short_video_count_estimate", "None", "");
       },
 
       _isValidNonNegativeNumber: function (value) {
@@ -556,19 +556,19 @@ sap.ui.define(
           isValid = false;
         }
 
-        if (
-          !this._isValidOptionalNonNegativeNumber(
-            entry.short_video_count_estimate
-          )
-        ) {
-          this._setFieldState(
-            "short_video_count_estimate",
-            "Error",
-            "Short video count estimate cannot be negative"
-          );
-          errorMessages.push("Short video count estimate cannot be negative");
-          isValid = false;
-        }
+        // if (
+        //   !this._isValidOptionalNonNegativeNumber(
+        //     entry.short_video_count_estimate
+        //   )
+        // ) {
+        //   this._setFieldState(
+        //     "short_video_count_estimate",
+        //     "Error",
+        //     "Short video count estimate cannot be negative"
+        //   );
+        //   errorMessages.push("Short video count estimate cannot be negative");
+        //   isValid = false;
+        // }
 
         if (!isValid) {
           model.setProperty(
@@ -1647,7 +1647,8 @@ sap.ui.define(
           prayer_rounds: this._toIntOrDefault(entry.prayer_rounds, 0),
           masturbation_count: this._toIntOrDefault(entry.masturbation_count, 0),
           screen_time_minutes: this._toNumberOrNull(entry.screen_time_minutes),
-          short_video_minutes: this._toNumberOrNull(entry.short_video_minutes),
+          // short_video_minutes: this._toNumberOrNull(entry.short_video_minutes),
+          short_video_count_estimate: null,
           short_video_count_estimate: this._toNumberOrNull(
             entry.short_video_count_estimate
           ),
