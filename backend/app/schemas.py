@@ -53,6 +53,7 @@ class DailyEntryCreate(BaseModel):
     entry_date: date
     wake_up_time: Optional[time] = None
     gym_done: bool = False
+    body_weight_kg: Optional[Decimal] = Field(default=None, ge=20, le=250)
     self_productivity_score: Optional[int] = Field(default=None, ge=1, le=5)
     office_productivity_score: Optional[int] = Field(default=None, ge=1, le=5)
     day_quality_score: Optional[int] = Field(default=None, ge=1, le=5)

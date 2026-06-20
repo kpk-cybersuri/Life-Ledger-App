@@ -32,7 +32,7 @@
                                 <Label text="Wake Up Time" class="sapUiSmallMarginTop" />
                                 <TimePicker id="wakeUpTimePicker" value="{form>/entry/wake_up_time}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/dayInfo}" valueState="{form>/fieldState/wake_up_time/state}" valueStateText="{form>/fieldState/wake_up_time/text}" />
 
-                                <CheckBox text="Gym Done" selected="{form>/entry/gym_done}" enabled="{form>/sectionEnabled/dayInfo}" class="sapUiSmallMarginTop" />
+                                <!-- <CheckBox text="Gym Done" selected="{form>/entry/gym_done}" enabled="{form>/sectionEnabled/dayInfo}" class="sapUiSmallMarginTop" /> -->
 
                                 <Label text="Primary Location" class="sapUiSmallMarginTop" />
                                 <Select id="primaryLocationSelect" selectedKey="{form>/entry/primary_location_id}" width="300px" enabled="{form>/sectionEnabled/dayInfo}" items="{lookup>/locations}">
@@ -70,6 +70,11 @@
 
                                 <Label text="Prayer Rounds" />
                                 <Input value="{form>/entry/prayer_rounds}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/prayer_rounds/state}" valueStateText="{form>/fieldState/prayer_rounds/text}" />
+
+                                <CheckBox text="Gym Done" selected="{form>/entry/gym_done}" enabled="{form>/sectionEnabled/lifestyle}" class="sapUiSmallMarginTop" />
+
+                                <Label text="Body Weight KG" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/body_weight_kg}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" placeholder="e.g. 72.50" />
 
                                 <Label text="MSB Count" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/masturbation_count}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/masturbation_count/state}" valueStateText="{form>/fieldState/masturbation_count/text}" />

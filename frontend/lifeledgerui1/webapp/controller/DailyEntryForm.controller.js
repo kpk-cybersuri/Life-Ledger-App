@@ -152,6 +152,7 @@ sap.ui.define(
             primary_location_id: "",
 
             prayer_rounds: "",
+            body_weight_kg: "",
             masturbation_count: "",
             screen_time_minutes: "",
             short_video_minutes: "",
@@ -557,6 +558,23 @@ sap.ui.define(
             "Short video minutes is required and cannot be negative"
           );
           isValid = false;
+        }
+
+        if (
+          entry.body_weight_kg !== "" &&
+          entry.body_weight_kg !== null &&
+          entry.body_weight_kg !== undefined
+        ) {
+          const bodyWeight = Number(entry.body_weight_kg);
+
+          if (isNaN(bodyWeight) || bodyWeight < 20 || bodyWeight > 250) {
+            model.setProperty(
+              "/sectionErrors/lifestyle",
+              "Body weight must be between 20 and 250 kg"
+            );
+            model.setProperty("/sectionErrorVisible/lifestyle", true);
+            return false;
+          }
         }
 
         // if (
@@ -1670,6 +1688,7 @@ sap.ui.define(
           primary_location_id: this._toNumberOrNull(entry.primary_location_id),
 
           prayer_rounds: this._toIntOrDefault(entry.prayer_rounds, 0),
+          body_weight_kg: this._toNumberOrNull(entry.body_weight_kg),
           masturbation_count: this._toIntOrDefault(entry.masturbation_count, 0),
           screen_time_minutes: this._toNumberOrNull(entry.screen_time_minutes),
           // short_video_minutes: this._toNumberOrNull(entry.short_video_minutes), // Deprecated Column

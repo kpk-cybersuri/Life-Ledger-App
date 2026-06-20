@@ -31,6 +31,8 @@
                 <Text text="{= 'Office Productivity Score: ' + ${detail>/entry/office_productivity_score} }" />
                 <Text text="{= 'Day Quality Score: ' + ${detail>/entry/day_quality_score} }" />
 
+                <Text text="{= 'Body Weight KG: ' + ${detail>/entry/body_weight_kg} }" />
+
                 <Text text="{= 'Total Expense Amount: ' + ${detail>/entry/total_expense_amount} }" />
 
                 <Title text="Expenses" level="H3" class="sapUiLargeMarginTop" />

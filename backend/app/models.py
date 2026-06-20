@@ -54,6 +54,7 @@ class DailyEntry(Base):
     entry_date = Column(Date, nullable=False)
     wake_up_time = Column(Time)
     gym_done = Column(Boolean, nullable=False, default=False)
+    body_weight_kg = Column(Numeric(5, 2), nullable=True)
     self_productivity_score = Column(Integer, nullable=True)
     office_productivity_score = Column(Integer, nullable=True)
     day_quality_score = Column(Integer, nullable=True)
