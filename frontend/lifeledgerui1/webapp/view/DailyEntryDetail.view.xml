@@ -24,7 +24,13 @@
                 <Text text="{= 'Masturbation Count: ' + ${detail>/entry/masturbation_count} }" />
                 <Text text="{= 'Screen Time Minutes: ' + ${detail>/entry/screen_time_minutes} }" />
                 <Text text="{= 'Short Video Minutes: ' + ${detail>/entry/short_video_minutes} }" />
-                <Text text="{= 'Short Video Count Estimate: ' + ${detail>/entry/short_video_count_estimate} }" />
+
+                <!-- <Text text="{= 'Short Video Count Estimate: - deprecated field ' + ${detail>/entry/short_video_count_estimate} }" /> -->
+
+                <Text text="{= 'Self Productivity Score: ' + ${detail>/entry/self_productivity_score} }" />
+                <Text text="{= 'Office Productivity Score: ' + ${detail>/entry/office_productivity_score} }" />
+                <Text text="{= 'Day Quality Score: ' + ${detail>/entry/day_quality_score} }" />
+
                 <Text text="{= 'Total Expense Amount: ' + ${detail>/entry/total_expense_amount} }" />
 
                 <Title text="Expenses" level="H3" class="sapUiLargeMarginTop" />

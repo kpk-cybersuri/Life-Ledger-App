@@ -198,6 +198,9 @@ sap.ui.define(
             diet_notes: "",
             office_work_notes: "",
             general_notes: "",
+            self_productivity_score: "",
+            office_productivity_score: "",
+            day_quality_score: "",
           },
         };
 
@@ -1551,6 +1554,21 @@ sap.ui.define(
           isValid = false;
         }
 
+        if (!entry.self_productivity_score) {
+          errors.push("Self productivity score is required");
+          isValid = false;
+        }
+
+        if (!entry.office_productivity_score) {
+          errors.push("Office productivity score is required");
+          isValid = false;
+        }
+
+        if (!entry.day_quality_score) {
+          errors.push("Day quality score is required");
+          isValid = false;
+        }
+
         if (!isValid) {
           model.setProperty("/sectionErrors/journal", errors.join(". "));
           model.setProperty("/sectionErrorVisible/journal", true);
@@ -1642,12 +1660,19 @@ sap.ui.define(
           entry_date: entry.entry_date,
           wake_up_time: entry.wake_up_time || null,
           gym_done: entry.gym_done,
+          self_productivity_score: this._toNumberOrNull(
+            entry.self_productivity_score
+          ),
+          office_productivity_score: this._toNumberOrNull(
+            entry.office_productivity_score
+          ),
+          day_quality_score: this._toNumberOrNull(entry.day_quality_score),
           primary_location_id: this._toNumberOrNull(entry.primary_location_id),
 
           prayer_rounds: this._toIntOrDefault(entry.prayer_rounds, 0),
           masturbation_count: this._toIntOrDefault(entry.masturbation_count, 0),
           screen_time_minutes: this._toNumberOrNull(entry.screen_time_minutes),
-          // short_video_minutes: this._toNumberOrNull(entry.short_video_minutes),
+          // short_video_minutes: this._toNumberOrNull(entry.short_video_minutes), // Deprecated Column
           short_video_count_estimate: null,
           short_video_count_estimate: this._toNumberOrNull(
             entry.short_video_count_estimate

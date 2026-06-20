@@ -53,12 +53,15 @@ class DailyEntryCreate(BaseModel):
     entry_date: date
     wake_up_time: Optional[time] = None
     gym_done: bool = False
+    self_productivity_score: Optional[int] = Field(default=None, ge=1, le=5)
+    office_productivity_score: Optional[int] = Field(default=None, ge=1, le=5)
+    day_quality_score: Optional[int] = Field(default=None, ge=1, le=5)
     primary_location_id: Optional[int] = None
     prayer_rounds: int = Field(default=0, ge=0)
     masturbation_count: int = Field(default=0, ge=0)
     screen_time_minutes: Optional[int] = Field(default=None, ge=0)
     short_video_minutes: Optional[int] = Field(default=None, ge=0)
-    short_video_count_estimate: Optional[int] = Field(default=None, ge=0)
+    short_video_count_estimate: Optional[int] = Field(default=None, ge=0) # <-- deprecated column/field
     diet_notes: Optional[str] = None
     office_work_notes: Optional[str] = None
     general_notes: Optional[str] = None

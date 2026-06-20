@@ -11,7 +11,7 @@ from sqlalchemy import (
     TIMESTAMP,
     ForeignKey,
     Enum,
-    DateTime    
+    DateTime
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -54,13 +54,16 @@ class DailyEntry(Base):
     entry_date = Column(Date, nullable=False)
     wake_up_time = Column(Time)
     gym_done = Column(Boolean, nullable=False, default=False)
+    self_productivity_score = Column(Integer, nullable=True)
+    office_productivity_score = Column(Integer, nullable=True)
+    day_quality_score = Column(Integer, nullable=True)
     primary_location_id = Column(
         BigInteger, ForeignKey("locations.location_id"))
     prayer_rounds = Column(Integer, nullable=False, default=0)
     masturbation_count = Column(Integer, nullable=False, default=0)
     screen_time_minutes = Column(Integer)
     short_video_minutes = Column(Integer)
-    short_video_count_estimate = Column(Integer)
+    short_video_count_estimate = Column(Integer)  # --> Deprecated Column
     diet_notes = Column(Text)
     office_work_notes = Column(Text)
     general_notes = Column(Text)

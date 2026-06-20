@@ -456,6 +456,37 @@
                                 <Label text="General Notes" class="sapUiSmallMarginTop" />
                                 <TextArea value="{form>/entry/general_notes}" rows="5" width="700px" enabled="{form>/sectionEnabled/journal}" valueState="{form>/fieldState/general_notes/state}" valueStateText="{form>/fieldState/general_notes/text}" />
 
+
+                                <Label text="Self Productivity Score" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/self_productivity_score}" width="300px" enabled="{form>/sectionEnabled/journal}">
+                                    <core:Item key="" text="Select score" />
+                                    <core:Item key="1" text="1 - Bad" />
+                                    <core:Item key="2" text="2 - Below average" />
+                                    <core:Item key="3" text="3 - Acceptable" />
+                                    <core:Item key="4" text="4 - Good" />
+                                    <core:Item key="5" text="5 - Excellent" />
+                                </Select>
+
+                                <Label text="Office Productivity Score" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/office_productivity_score}" width="300px" enabled="{form>/sectionEnabled/journal}">
+                                    <core:Item key="" text="Select score" />
+                                    <core:Item key="1" text="1 - Bad" />
+                                    <core:Item key="2" text="2 - Below average" />
+                                    <core:Item key="3" text="3 - Acceptable" />
+                                    <core:Item key="4" text="4 - Good" />
+                                    <core:Item key="5" text="5 - Excellent" />
+                                </Select>
+
+                                <Label text="Day Quality Score" class="sapUiSmallMarginTop" />
+                                <Select selectedKey="{form>/entry/day_quality_score}" width="300px" enabled="{form>/sectionEnabled/journal}">
+                                    <core:Item key="" text="Select score" />
+                                    <core:Item key="1" text="1 - Bad" />
+                                    <core:Item key="2" text="2 - Below average" />
+                                    <core:Item key="3" text="3 - Acceptable" />
+                                    <core:Item key="4" text="4 - Good" />
+                                    <core:Item key="5" text="5 - Excellent" />
+                                </Select>
+
                                 <MessageStrip text="{form>/sectionErrors/journal}" type="Error" visible="{form>/sectionErrorVisible/journal}" showIcon="false" class="sapUiSmallMarginTop" />
 
                                 <HBox class="sapUiMediumMarginTop">

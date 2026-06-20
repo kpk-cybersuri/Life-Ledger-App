@@ -16,3 +16,11 @@ DailyEntryList.view.xml
 DailyEntryDetail.view.xml
 
 -------------------------------------------------------------------------
+
+BUG :
+Save/POST Previous Days entries after saving/posting today's/current day's entry
+
+Need to fix via code later.
+
+Temporary Solution right now:
+Logout, open in new tab, refresh
