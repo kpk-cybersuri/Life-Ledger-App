@@ -441,3 +441,41 @@ SHOW COLUMNS FROM daily_entries LIKE '%quality%';
 
 ALTER TABLE daily_entries
 ADD COLUMN body_weight_kg DECIMAL(5,2) NULL AFTER gym_done;
+
+SELECT * FROM daily_entries
+WHERE user_id = 3;
+
+UPDATE daily_entries
+SET self_productivity_score = 1
+WHERE user_id = 3
+  AND entry_date = '2026-06-18'
+  AND entry_id = 10;
+  
+UPDATE daily_entries
+SET office_productivity_score = 2
+WHERE user_id = 3
+  AND entry_date = '2026-06-18'
+  AND entry_id = 10;  
+  
+UPDATE daily_entries
+SET day_quality_score = 2
+WHERE user_id = 3
+  AND entry_date = '2026-06-18'
+  AND entry_id = 10;  
+  
+SELECT * FROM daily_entries
+WHERE user_id = 3   
+AND entry_date = '2026-06-18';
+
+UPDATE daily_entries
+SET general_notes = 'Woke up went to gym with dad left early since have to drop shooey she has TCS exam and spent rest of day upstairs, only me and dad at home, had Idli in the morning, edged to corn did not release, slept on bed upstairs geethi room, went down for lunch after standup, have the bad feeling that I have nothing to do as in not decided on something properly, no mission, unable to decide something and start something fast, need to set the deadlines, etc, slept heavy, had lunch and again sleep, calls attended, in the evening got up doom scrolled, did nothing, at night connected with Nikitha, got idea to help her on the Param Table activity, then anyway time got wasted lets help Pavan and utilise the day,  Opened BPA did the loop POC and connected with him, helped him on decision table too and sat till 4 AM from 11 PM 5 hours in call, working on his stuff.'
+WHERE user_id = 3
+  AND entry_date = '2026-06-18'
+  AND entry_id = 10;
+  
+UPDATE daily_entries
+SET wake_up_time = '10:15:00'
+WHERE user_id = 3
+  AND entry_date = '2026-06-18'
+  AND entry_id = 10;  
+
