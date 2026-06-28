@@ -14,29 +14,69 @@
 
                 <MessageStrip text="{detail>/message}" type="{detail>/messageType}" visible="{detail>/messageVisible}" showIcon="false" class="sapUiSmallMarginBottom" />
 
-                <Title text="Basic Info" level="H3" />
+                <!-- <Title text="Basic Info" level="H3" /> -->
 
-                <Text text="{= 'Date: ' + ${detail>/entry/entry_date} }" />
+                <!-- <Text text="{= 'Date: ' + ${detail>/entry/entry_date} }" />
                 <Text text="{= 'Wake Up: ' + ${detail>/entry/wake_up_time} }" />
                 <Text text="{= 'Gym Done: ' + ${detail>/entry/gym_done} }" />
                 <Text text="{= 'Location: ' + ${detail>/entry/primary_location} }" />
                 <Text text="{= 'Prayer Rounds: ' + ${detail>/entry/prayer_rounds} }" />
-                <Text text="{= 'Masturbation Count: ' + ${detail>/entry/masturbation_count} }" />
+                <Text text="{= 'Masturbation Count: ' + ${detail>/entry/masturbation_count} }" /> -->
                 <!-- <Text text="{= 'Screen Time Minutes: ' + ${detail>/entry/screen_time_minutes} }" />
                 <Text text="{= 'Short Video Minutes: ' + ${detail>/entry/short_video_minutes} }" /> -->
-                <Text text="{= 'Total Screen Time (Mobile &amp; Laptop): ' + ${detail>/entry/screen_time_minutes} }" />
-                <Text text="{= 'Total Leisure Screen Time (Short Videos &amp; Entertainment Videos): ' + ${detail>/entry/short_video_minutes} }" />
+
+                <!-- <Text text="{= 'Total Screen Time (Mobile &amp; Laptop): ' + ${detail>/entry/screen_time_minutes} }" />
+                <Text text="{= 'Total Leisure Screen Time (Short Videos &amp; Entertainment Videos): ' + ${detail>/entry/short_video_minutes} }" /> -->
 
 
                 <!-- <Text text="{= 'Short Video Count Estimate: - deprecated field ' + ${detail>/entry/short_video_count_estimate} }" /> -->
 
-                <Text text="{= 'Self Productivity Score: ' + ${detail>/entry/self_productivity_score} }" />
+                <!-- <Text text="{= 'Self Productivity Score: ' + ${detail>/entry/self_productivity_score} }" />
                 <Text text="{= 'Office Productivity Score: ' + ${detail>/entry/office_productivity_score} }" />
                 <Text text="{= 'Day Quality Score: ' + ${detail>/entry/day_quality_score} }" />
 
                 <Text text="{= 'Body Weight KG: ' + ${detail>/entry/body_weight_kg} }" />
 
-                <Text text="{= 'Total Expense Amount: ' + ${detail>/entry/total_expense_amount} }" />
+                <Text text="{= 'Total Expense Amount: ' + ${detail>/entry/total_expense_amount} }" /> -->
+
+                <VBox class="basicInfoCard">
+
+                    <Title text="Basic Info" level="H3" class="sapUiSmallMarginBottom" />
+
+                    <HBox>
+                        <VBox width="50%">
+                            <Text text="{= 'Date: ' + ${detail>/entry/entry_date} }" />
+                            <Text text="{= 'Wake Up: ' + ${detail>/entry/wake_up_time} }" />
+                            <Text text="{= 'Gym Done: ' + ${detail>/entry/gym_done} }" />
+                            <Text text="{= 'Location: ' + ${detail>/entry/primary_location} }" />
+                            <Text text="{= 'Body Weight KG: ' + ${detail>/entry/body_weight_kg} }" />
+                        </VBox>
+
+                        <VBox width="50%">
+                            <Text text="{= 'Prayer Rounds: ' + ${detail>/entry/prayer_rounds} }" />
+                            <Text text="{= 'MSB: ' + ${detail>/entry/masturbation_count} }" />
+                            <Text text="{= 'Total Screen Time: ' + ${detail>/entry/screen_time_minutes} }" />
+                            <Text text="{= 'Leisure Screen Time: ' + ${detail>/entry/short_video_minutes} }" />
+                            <Text text="{= 'Total Expense Amount: ' + ${detail>/entry/total_expense_amount} }" />
+                        </VBox>
+                    </HBox>
+
+                    <HBox class="sapUiMediumMarginTop">
+                        <VBox width="33%">
+                            <ObjectStatus title="Self Score" text="{detail>/entry/self_productivity_score}" />
+                        </VBox>
+
+                        <VBox width="33%">
+                            <ObjectStatus title="Office Score" text="{detail>/entry/office_productivity_score}" />
+                        </VBox>
+
+                        <VBox width="33%">
+                            <ObjectStatus title="Day Score" text="{detail>/entry/day_quality_score}" />
+                        </VBox>
+                    </HBox>
+
+                </VBox>
+
 
                 <Title text="Expenses" level="H3" class="sapUiLargeMarginTop" />
 

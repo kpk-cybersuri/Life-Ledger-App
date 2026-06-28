@@ -5,9 +5,10 @@
 sap.ui.define([
         "sap/ui/core/UIComponent",
         "sap/ui/Device",
-        "lifeledgerui1/model/models"
+        "lifeledgerui1/model/models",
+        "sap/ui/core/theming/Parameters"
     ],
-    function (UIComponent, Device, models) {
+    function (UIComponent, Device, models, Parameters) {
         "use strict";
 
         return UIComponent.extend("lifeledgerui1.Component", {

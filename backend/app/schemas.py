@@ -82,7 +82,11 @@ class DailyEntryListItem(BaseModel):
     masturbation_count: int
     screen_time_minutes: Optional[int]
     short_video_minutes: Optional[int]
-    short_video_count_estimate: Optional[int] = None
+    # short_video_count_estimate: Optional[int] = None
+    self_productivity_score: Optional[int] = None
+    office_productivity_score: Optional[int] = None
+    day_quality_score: Optional[int] = None
+
     total_expense_amount: Decimal
     lecture_log_count: int
     total_lecture_minutes: int
