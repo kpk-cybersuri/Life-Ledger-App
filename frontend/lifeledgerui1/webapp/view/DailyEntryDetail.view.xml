@@ -22,8 +22,11 @@
                 <Text text="{= 'Location: ' + ${detail>/entry/primary_location} }" />
                 <Text text="{= 'Prayer Rounds: ' + ${detail>/entry/prayer_rounds} }" />
                 <Text text="{= 'Masturbation Count: ' + ${detail>/entry/masturbation_count} }" />
-                <Text text="{= 'Screen Time Minutes: ' + ${detail>/entry/screen_time_minutes} }" />
-                <Text text="{= 'Short Video Minutes: ' + ${detail>/entry/short_video_minutes} }" />
+                <!-- <Text text="{= 'Screen Time Minutes: ' + ${detail>/entry/screen_time_minutes} }" />
+                <Text text="{= 'Short Video Minutes: ' + ${detail>/entry/short_video_minutes} }" /> -->
+                <Text text="{= 'Total Screen Time (Mobile &amp; Laptop): ' + ${detail>/entry/screen_time_minutes} }" />
+                <Text text="{= 'Total Leisure Screen Time (Short Videos &amp; Entertainment Videos): ' + ${detail>/entry/short_video_minutes} }" />
+
 
                 <!-- <Text text="{= 'Short Video Count Estimate: - deprecated field ' + ${detail>/entry/short_video_count_estimate} }" /> -->
 

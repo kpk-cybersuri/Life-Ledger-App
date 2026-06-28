@@ -519,7 +519,10 @@ def list_daily_entries(
             DailyEntry.total_expense_amount,
             DailyEntry.diet_notes,
             DailyEntry.office_work_notes,
-            DailyEntry.general_notes
+            DailyEntry.general_notes,
+            DailyEntry.self_productivity_score,
+            DailyEntry.office_productivity_score,
+            DailyEntry.day_quality_score,
         )
         .order_by(DailyEntry.entry_date.desc())
         .all()

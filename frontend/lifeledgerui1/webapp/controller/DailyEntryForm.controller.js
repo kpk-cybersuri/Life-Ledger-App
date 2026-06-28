@@ -1691,8 +1691,8 @@ sap.ui.define(
           body_weight_kg: this._toNumberOrNull(entry.body_weight_kg),
           masturbation_count: this._toIntOrDefault(entry.masturbation_count, 0),
           screen_time_minutes: this._toNumberOrNull(entry.screen_time_minutes),
-          // short_video_minutes: this._toNumberOrNull(entry.short_video_minutes), // Deprecated Column
-          short_video_count_estimate: null,
+          short_video_minutes: this._toNumberOrNull(entry.short_video_minutes), 
+          // short_video_count_estimate: null, // Deprecated Column
           short_video_count_estimate: this._toNumberOrNull(
             entry.short_video_count_estimate
           ),

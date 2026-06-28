@@ -54,7 +54,18 @@ sap.ui.define(
           }
 
           const model = this.getView().getModel("list");
-          model.setProperty("/entries", data || []);
+
+          const enrichedData = (data || []).map(
+            function (entry) {
+              return Object.assign({}, entry, {
+                day_of_week: this._getDayOfWeek(entry.entry_date),
+              });
+            }.bind(this)
+          );
+
+          model.setProperty("/entries", enrichedData);
+
+          // model.setProperty("/entries", data || []);
 
           if (!data || data.length === 0) {
             this._showMessage("No daily entries found.", "Information");
@@ -102,6 +113,18 @@ sap.ui.define(
 
       onHome: function () {
         this.getOwnerComponent().getRouter().navTo("Home");
+      },
+
+      _getDayOfWeek: function (dateString) {
+        if (!dateString) {
+          return "";
+        }
+
+        const date = new Date(dateString + "T00:00:00");
+
+        return date.toLocaleDateString("en-US", {
+          weekday: "short",
+        });
       },
     });
   }

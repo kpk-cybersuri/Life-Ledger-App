@@ -79,10 +79,10 @@
                                 <Label text="MSB Count" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/masturbation_count}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/masturbation_count/state}" valueStateText="{form>/fieldState/masturbation_count/text}" />
 
-                                <Label text="Screen Time Minutes" class="sapUiSmallMarginTop" />
+                                <Label text="Total Screen Time (Mobile &amp; Laptop) - APPROX" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/screen_time_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/screen_time_minutes/state}" valueStateText="{form>/fieldState/screen_time_minutes/text}" />
 
-                                <Label text="Short Video Minutes" class="sapUiSmallMarginTop" />
+                                <Label text="Total Leisure Screen Time (Short Videos &amp; Entertainment Videos) - APPROX" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/short_video_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_minutes/state}" valueStateText="{form>/fieldState/short_video_minutes/text}" />
 
                                 <!-- <Label text="Short Video Count Estimate" class="sapUiSmallMarginTop" />

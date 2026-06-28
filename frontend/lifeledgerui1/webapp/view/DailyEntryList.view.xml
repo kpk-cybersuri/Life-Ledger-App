@@ -25,6 +25,9 @@
                             <Text text="Date" />
                         </Column>
                         <Column>
+                            <Text text="Day" />
+                        </Column>
+                        <Column>
                             <Text text="Wake Up" />
                         </Column>
                         <Column>
@@ -37,13 +40,16 @@
                             <Text text="Prayer" />
                         </Column>
                         <Column>
-                            <Text text="Masturbation" />
+                            <Text text="MSB" />
                         </Column>
                         <Column>
-                            <Text text="Screen Time" />
+                            <Text text="Leisure Screen Time" />
                         </Column>
                         <Column>
-                            <Text text="Short Video" />
+                            <Text text="Self Score" />
+                        </Column>
+                        <Column>
+                            <Text text="Day Score" />
                         </Column>
                         <Column>
                             <Text text="Expense" />
@@ -60,13 +66,15 @@
                         <ColumnListItem type="Navigation" press=".onEntryPress">
                             <cells>
                                 <Text text="{list>entry_date}" />
+                                <Text text="{list>day_of_week}" />
                                 <Text text="{list>wake_up_time}" />
                                 <Text text="{list>gym_done}" />
                                 <Text text="{list>primary_location}" />
                                 <Text text="{list>prayer_rounds}" />
                                 <Text text="{list>masturbation_count}" />
-                                <Text text="{list>screen_time_minutes}" />
                                 <Text text="{list>short_video_minutes}" />
+                                <Text text="{list>self_productivity_score}" />
+                                <Text text="{list>day_quality_score}" />
                                 <Text text="{list>total_expense_amount}" />
                                 <Text text="{list>total_lecture_minutes}" />
                                 <Text text="{list>coding_problem_count}" />
