@@ -1,0 +1,29 @@
+{
+    "name": "lifeledgerui1",
+    "version": "0.0.1",
+    "private": true,
+    "description": "lifeledgerui1 description",
+    "keywords": [
+        "ui5",
+        "openui5",
+        "sapui5"
+    ],
+    "main": "webapp/index.html",
+    "devDependencies": {
+        "@sap-ux/eslint-plugin-fiori-tools": "^0.2",
+        "@sap/ux-ui5-tooling": "^1.25.0",
+        "@ui5/cli": "^4.0.55",
+        "@ui5/linter": "latest"
+    },
+    "scripts": {
+        "start": "ui5 serve --open index.html",
+        "build": "ui5 build --clean-dest --dest dist",
+        "start_oth": "fiori run --open index.html",
+        "build_oth": "ui5 build --config=ui5.yaml --clean-dest --dest ../dist/lifeledgerui1",
+        "ui5lint": "ui5lint",
+        "lint": "eslint ./",
+        "qunit": "fiori run --open test/unitTests.qunit.html",
+        "opa5": "fiori run --open test/opaTests.qunit.html",
+        "wdi5": "wdio run ./webapp/test/e2e/\\wdio.conf.js"
+    }
+}
