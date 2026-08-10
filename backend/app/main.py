@@ -318,6 +318,10 @@ def create_daily_entry(
         user_id=current_user.user_id,
         entry_date=payload.entry_date,
         wake_up_time=payload.wake_up_time,
+        brush_time=payload.brush_time,
+        breakfast_time=payload.breakfast_time,
+        lunch_time=payload.lunch_time,
+        dinner_time=payload.dinner_time,
         gym_done=payload.gym_done,
         body_weight_kg=payload.body_weight_kg,
         self_productivity_score=payload.self_productivity_score,
@@ -332,6 +336,8 @@ def create_daily_entry(
         diet_notes=payload.diet_notes,
         office_work_notes=payload.office_work_notes,
         general_notes=payload.general_notes,
+        personal_goals_notes=payload.personal_goals_notes,
+        browser_daily_analytics_id=payload.browser_daily_analytics_id,
         total_expense_amount=total_expense_amount
     )
 
@@ -480,6 +486,10 @@ def list_daily_entries(
             DailyEntry.entry_id,
             DailyEntry.entry_date,
             DailyEntry.wake_up_time,
+            DailyEntry.brush_time,
+            DailyEntry.breakfast_time,
+            DailyEntry.lunch_time,
+            DailyEntry.dinner_time,
             DailyEntry.gym_done,
             DailyEntry.self_productivity_score,
             DailyEntry.office_productivity_score,
@@ -499,7 +509,9 @@ def list_daily_entries(
                 "coding_problem_count"),
             DailyEntry.diet_notes,
             DailyEntry.office_work_notes,
-            DailyEntry.general_notes
+            DailyEntry.general_notes,
+            DailyEntry.personal_goals_notes,
+            DailyEntry.browser_daily_analytics_id
         )
         .outerjoin(Location, DailyEntry.primary_location_id == Location.location_id)
         .outerjoin(DailyLectureLog, DailyEntry.entry_id == DailyLectureLog.entry_id)
@@ -509,6 +521,10 @@ def list_daily_entries(
             DailyEntry.entry_id,
             DailyEntry.entry_date,
             DailyEntry.wake_up_time,
+            DailyEntry.brush_time,
+            DailyEntry.breakfast_time,
+            DailyEntry.lunch_time,
+            DailyEntry.dinner_time,
             DailyEntry.gym_done,
             Location.location_name,
             DailyEntry.prayer_rounds,
@@ -520,6 +536,8 @@ def list_daily_entries(
             DailyEntry.diet_notes,
             DailyEntry.office_work_notes,
             DailyEntry.general_notes,
+            DailyEntry.personal_goals_notes,
+            DailyEntry.browser_daily_analytics_id,
             DailyEntry.self_productivity_score,
             DailyEntry.office_productivity_score,
             DailyEntry.day_quality_score,
@@ -804,6 +822,10 @@ def get_daily_entry_details(
             "entry_id": entry.entry_id,
             "entry_date": entry.entry_date,
             "wake_up_time": entry.wake_up_time,
+            "brush_time": entry.brush_time,
+            "breakfast_time": entry.breakfast_time,
+            "lunch_time": entry.lunch_time,
+            "dinner_time": entry.dinner_time,
             "gym_done": entry.gym_done,
             "self_productivity_score": entry.self_productivity_score,
             "office_productivity_score": entry.office_productivity_score,
@@ -818,7 +840,9 @@ def get_daily_entry_details(
             "total_expense_amount": entry.total_expense_amount,
             "diet_notes": entry.diet_notes,
             "office_work_notes": entry.office_work_notes,
-            "general_notes": entry.general_notes
+            "general_notes": entry.general_notes,
+            "personal_goals_notes": entry.personal_goals_notes,
+            "browser_daily_analytics_id": entry.browser_daily_analytics_id
         },
         "expenses": [
             {
@@ -924,6 +948,7 @@ def list_deadlines(
             "title": row.title,
             "description": row.description,
             "target_datetime": row.target_datetime,
+            "deadline_type": row.deadline_type,
             "status": row.status,
             "created_at": row.created_at,
             "updated_at": row.updated_at
@@ -949,6 +974,7 @@ def create_deadline(
         title=payload.title.strip(),
         description=payload.description,
         target_datetime=payload.target_datetime,
+        deadline_type=payload.deadline_type,
         status="ACTIVE"
     )
 
@@ -961,6 +987,7 @@ def create_deadline(
         "title": row.title,
         "description": row.description,
         "target_datetime": row.target_datetime,
+        "deadline_type": row.deadline_type,
         "status": row.status,
         "created_at": row.created_at
     }

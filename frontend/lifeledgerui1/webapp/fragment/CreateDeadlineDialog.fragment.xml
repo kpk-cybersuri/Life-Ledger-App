@@ -9,6 +9,14 @@
                 <Label text="Title" />
                 <Input value="{deadlines>/draft/title}" width="100%" />
 
+                <Label text="Deadline Type" class="sapUiSmallMarginTop" />
+                <Select selectedKey="{deadlines>/draft/deadline_type}" width="250px">
+                    <core:Item key="OFFICE" text="Office" />
+                    <core:Item key="PERSONAL_STUDY" text="Personal Study" />
+                    <core:Item key="HAPPY_EVENT" text="Happy Event" />
+                    <core:Item key="OTHER" text="Other" />
+                </Select>
+
                 <Label text="Description" class="sapUiSmallMarginTop" />
                 <TextArea value="{deadlines>/draft/description}" rows="4" width="100%" />
 

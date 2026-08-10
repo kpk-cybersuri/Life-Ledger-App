@@ -52,6 +52,10 @@ class CodingProblemCreate(BaseModel):
 class DailyEntryCreate(BaseModel):
     entry_date: date
     wake_up_time: Optional[time] = None
+    brush_time: Optional[time] = None
+    breakfast_time: Optional[time] = None
+    lunch_time: Optional[time] = None
+    dinner_time: Optional[time] = None
     gym_done: bool = False
     body_weight_kg: Optional[Decimal] = Field(default=None, ge=20, le=250)
     self_productivity_score: Optional[int] = Field(default=None, ge=1, le=5)
@@ -66,6 +70,8 @@ class DailyEntryCreate(BaseModel):
     diet_notes: Optional[str] = None
     office_work_notes: Optional[str] = None
     general_notes: Optional[str] = None
+    personal_goals_notes: Optional[str] = None
+    browser_daily_analytics_id: Optional[int] = None
 
     expenses: List[ExpenseCreate] = Field(default_factory=list)
     lectures: List[LectureCreate] = Field(default_factory=list)
@@ -76,6 +82,10 @@ class DailyEntryListItem(BaseModel):
     entry_id: int
     entry_date: date
     wake_up_time: Optional[time]
+    brush_time: Optional[time] = None
+    breakfast_time: Optional[time] = None
+    lunch_time: Optional[time] = None
+    dinner_time: Optional[time] = None
     gym_done: bool
     primary_location: Optional[str]
     prayer_rounds: int
@@ -94,6 +104,8 @@ class DailyEntryListItem(BaseModel):
     diet_notes: Optional[str]
     office_work_notes: Optional[str]
     general_notes: Optional[str]
+    personal_goals_notes: Optional[str] = None
+    browser_daily_analytics_id: Optional[int] = None
 
     class Config:
         from_attributes = True
@@ -121,6 +133,7 @@ class DeadlineTargetCreate(BaseModel):
     title: str = Field(min_length=1, max_length=150)
     description: Optional[str] = None
     target_datetime: datetime
+    deadline_type: Literal["OFFICE", "PERSONAL_STUDY", "HAPPY_EVENT", "OTHER"] = "OTHER"
 
 
 class DeadlineTargetUpdate(BaseModel):

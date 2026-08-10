@@ -47,17 +47,22 @@
                         <VBox width="50%">
                             <Text text="{= 'Date: ' + ${detail>/entry/entry_date} }" />
                             <Text text="{= 'Wake Up: ' + ${detail>/entry/wake_up_time} }" />
+                            <Text text="{= 'Brush Time: ' + ${detail>/entry/brush_time} }" />
                             <Text text="{= 'Gym Done: ' + ${detail>/entry/gym_done} }" />
                             <Text text="{= 'Location: ' + ${detail>/entry/primary_location} }" />
                             <Text text="{= 'Body Weight KG: ' + ${detail>/entry/body_weight_kg} }" />
                         </VBox>
 
                         <VBox width="50%">
+                            <Text text="{= 'Breakfast: ' + ${detail>/entry/breakfast_time} }" />
+                            <Text text="{= 'Lunch: ' + ${detail>/entry/lunch_time} }" />
+                            <Text text="{= 'Dinner: ' + ${detail>/entry/dinner_time} }" />
                             <Text text="{= 'Prayer Rounds: ' + ${detail>/entry/prayer_rounds} }" />
                             <Text text="{= 'MSB: ' + ${detail>/entry/masturbation_count} }" />
-                            <Text text="{= 'Total Screen Time: ' + ${detail>/entry/screen_time_minutes} }" />
-                            <Text text="{= 'Leisure Screen Time: ' + ${detail>/entry/short_video_minutes} }" />
+                            <Text text="{= 'Mobile Screen Time: ' + ${detail>/entry/screen_time_minutes} }" />
+                            <Text text="{= 'Mobile Leisure Screen Time: ' + ${detail>/entry/short_video_minutes} }" />
                             <Text text="{= 'Total Expense Amount: ' + ${detail>/entry/total_expense_amount} }" />
+                            <Text text="{= 'Browser Analytics ID: ' + ${detail>/entry/browser_daily_analytics_id} }" />
                         </VBox>
                     </HBox>
 
@@ -207,8 +212,11 @@
                 <Label text="Office Work Notes" class="sapUiSmallMarginTop" />
                 <TextArea value="{detail>/entry/office_work_notes}" rows="5" width="100%" editable="false" />
 
-                <Label text="General Notes" class="sapUiSmallMarginTop" />
+                <Label text="General Journalling" class="sapUiSmallMarginTop" />
                 <TextArea value="{detail>/entry/general_notes}" rows="6" width="100%" editable="false" />
+
+                <Label text="Personal Goals Notes" class="sapUiSmallMarginTop" />
+                <TextArea value="{detail>/entry/personal_goals_notes}" rows="4" width="100%" editable="false" />
 
             </VBox>
         </content>

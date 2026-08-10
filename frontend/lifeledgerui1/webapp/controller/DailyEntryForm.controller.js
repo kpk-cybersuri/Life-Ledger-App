@@ -86,6 +86,22 @@ sap.ui.define(
               state: "None",
               text: "",
             },
+            brush_time: {
+              state: "None",
+              text: "",
+            },
+            breakfast_time: {
+              state: "None",
+              text: "",
+            },
+            lunch_time: {
+              state: "None",
+              text: "",
+            },
+            dinner_time: {
+              state: "None",
+              text: "",
+            },
             primary_location_id: {
               state: "None",
               text: "",
@@ -143,11 +159,19 @@ sap.ui.define(
               state: "None",
               text: "",
             },
+            personal_goals_notes: {
+              state: "None",
+              text: "",
+            },
           },
 
           entry: {
             entry_date: this._getTodayDate(),
             wake_up_time: "",
+            brush_time: "",
+            breakfast_time: "",
+            lunch_time: "",
+            dinner_time: "",
             gym_done: false,
             primary_location_id: "",
 
@@ -199,6 +223,8 @@ sap.ui.define(
             diet_notes: "",
             office_work_notes: "",
             general_notes: "",
+            personal_goals_notes: "",
+            browser_daily_analytics_id: null,
             self_productivity_score: "",
             office_productivity_score: "",
             day_quality_score: "",
@@ -1677,6 +1703,10 @@ sap.ui.define(
         return {
           entry_date: entry.entry_date,
           wake_up_time: entry.wake_up_time || null,
+          brush_time: entry.brush_time || null,
+          breakfast_time: entry.breakfast_time || null,
+          lunch_time: entry.lunch_time || null,
+          dinner_time: entry.dinner_time || null,
           gym_done: entry.gym_done,
           self_productivity_score: this._toNumberOrNull(
             entry.self_productivity_score
@@ -1700,6 +1730,10 @@ sap.ui.define(
           diet_notes: entry.diet_notes || null,
           office_work_notes: entry.office_work_notes || null,
           general_notes: entry.general_notes || null,
+          personal_goals_notes: entry.personal_goals_notes || null,
+          browser_daily_analytics_id: this._toNumberOrNull(
+            entry.browser_daily_analytics_id
+          ),
 
           expenses: entry.expenses || [],
           lectures: entry.lectures || [],

@@ -79,11 +79,23 @@
                                 <Label text="MSB Count" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/masturbation_count}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/masturbation_count/state}" valueStateText="{form>/fieldState/masturbation_count/text}" />
 
-                                <Label text="Total Screen Time (Mobile &amp; Laptop) - APPROX" class="sapUiSmallMarginTop" />
+                                <Label text="Total Screen Time - Mobile Only - APPROX" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/screen_time_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/screen_time_minutes/state}" valueStateText="{form>/fieldState/screen_time_minutes/text}" />
 
-                                <Label text="Total Leisure Screen Time (Short Videos &amp; Entertainment Videos) - APPROX" class="sapUiSmallMarginTop" />
+                                <Label text="Leisure Screen Time - Mobile Entertainment Only - APPROX" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/short_video_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_minutes/state}" valueStateText="{form>/fieldState/short_video_minutes/text}" />
+
+                                <Label text="Brush Time" class="sapUiSmallMarginTop" />
+                                <TimePicker value="{form>/entry/brush_time}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/lifestyle}" />
+
+                                <Label text="Breakfast Time" class="sapUiSmallMarginTop" />
+                                <TimePicker value="{form>/entry/breakfast_time}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/lifestyle}" />
+
+                                <Label text="Lunch Time" class="sapUiSmallMarginTop" />
+                                <TimePicker value="{form>/entry/lunch_time}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/lifestyle}" />
+
+                                <Label text="Dinner Time" class="sapUiSmallMarginTop" />
+                                <TimePicker value="{form>/entry/dinner_time}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/lifestyle}" />
 
                                 <!-- <Label text="Short Video Count Estimate" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/short_video_count_estimate}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_count_estimate/state}" valueStateText="{form>/fieldState/short_video_count_estimate/text}" /> -->
@@ -458,8 +470,11 @@
                                 <Label text="Office Work Notes" class="sapUiSmallMarginTop" />
                                 <TextArea value="{form>/entry/office_work_notes}" rows="4" width="700px" enabled="{form>/sectionEnabled/journal}" valueState="{form>/fieldState/office_work_notes/state}" valueStateText="{form>/fieldState/office_work_notes/text}" />
 
-                                <Label text="General Notes" class="sapUiSmallMarginTop" />
+                                <Label text="General Journalling" class="sapUiSmallMarginTop" />
                                 <TextArea value="{form>/entry/general_notes}" rows="5" width="700px" enabled="{form>/sectionEnabled/journal}" valueState="{form>/fieldState/general_notes/state}" valueStateText="{form>/fieldState/general_notes/text}" />
+
+                                <Label text="Personal Goals Notes" class="sapUiSmallMarginTop" />
+                                <TextArea value="{form>/entry/personal_goals_notes}" rows="4" width="700px" enabled="{form>/sectionEnabled/journal}" valueState="{form>/fieldState/personal_goals_notes/state}" valueStateText="{form>/fieldState/personal_goals_notes/text}" />
 
 
                                 <Label text="Self Productivity Score" class="sapUiSmallMarginTop" />

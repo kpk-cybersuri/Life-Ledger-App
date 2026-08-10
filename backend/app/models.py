@@ -53,6 +53,10 @@ class DailyEntry(Base):
     user_id = Column(BigInteger, ForeignKey("users.user_id"), nullable=False)
     entry_date = Column(Date, nullable=False)
     wake_up_time = Column(Time)
+    brush_time = Column(Time)
+    breakfast_time = Column(Time)
+    lunch_time = Column(Time)
+    dinner_time = Column(Time)
     gym_done = Column(Boolean, nullable=False, default=False)
     body_weight_kg = Column(Numeric(5, 2), nullable=True)
     self_productivity_score = Column(Integer, nullable=True)
@@ -68,6 +72,8 @@ class DailyEntry(Base):
     diet_notes = Column(Text)
     office_work_notes = Column(Text)
     general_notes = Column(Text)
+    personal_goals_notes = Column(Text)
+    browser_daily_analytics_id = Column(BigInteger)
     total_expense_amount = Column(Numeric(10, 2), nullable=False, default=0.00)
     created_at = Column(TIMESTAMP, server_default=func.now())
     updated_at = Column(
@@ -212,6 +218,8 @@ class DeadlineTarget(Base):
     description = Column(Text, nullable=True)
 
     target_datetime = Column(DateTime, nullable=False)
+
+    deadline_type = Column(String(30), nullable=False, default="OTHER")
 
     status = Column(String(20), nullable=False, default="ACTIVE")
 

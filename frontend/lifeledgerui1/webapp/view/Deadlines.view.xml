@@ -25,6 +25,7 @@
 
                                 <VBox width="65%" class="sapUiSmallMargin">
                                     <Title text="{deadlines>title}" level="H3" />
+                                    <ObjectStatus title="Type" text="{deadlines>deadline_type}" />
                                     <Text text="{deadlines>description}" wrapping="true" />
                                     <Text text="{deadlines>targetDisplay}" />
                                     <Text text="{deadlines>elapsedText}" />

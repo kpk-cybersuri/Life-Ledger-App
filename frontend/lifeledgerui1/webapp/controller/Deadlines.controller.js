@@ -26,6 +26,7 @@ sap.ui.define(
             items: [],
             draft: {
               title: "",
+              deadline_type: "OTHER",
               description: "",
               target_date: "",
               target_time: "23:59:00",
@@ -138,6 +139,7 @@ sap.ui.define(
 
         model.setProperty("/draft", {
           title: "",
+          deadline_type: "OTHER",
           description: "",
           target_date: "",
           target_time: "23:59:00",
@@ -194,6 +196,7 @@ sap.ui.define(
 
           const payload = {
             title: draft.title,
+            deadline_type: draft.deadline_type || "OTHER",
             description: draft.description || null,
             target_datetime: targetDateTime,
           };
