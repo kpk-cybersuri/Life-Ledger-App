@@ -18,9 +18,16 @@ Implement only this:
 ## Fixed Brave History Source Path
 
 Use this exact source folder:
+"C:\Users\Administrator\AppData\Local\BraveSoftware\Brave-Browser\User Data\Default"
 
-```text
-C:\Users\Administrator\AppData\Local\BraveSoftware\Brave-Browser\User Data\Default
+The actual History File is:
+"C:\Users\Administrator\AppData\Local\BraveSoftware\Brave-Browser\User Data\Default\History"
+
+
+## Short Note
+
+- Do not search Chrome or Edge.
+- Do not auto-discover browser paths in this MVP.
 
 ## Out of Scope
 
