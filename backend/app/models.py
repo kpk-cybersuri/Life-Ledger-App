@@ -68,6 +68,7 @@ class DailyEntry(Base):
     masturbation_count = Column(Integer, nullable=False, default=0)
     screen_time_minutes = Column(Integer)
     short_video_minutes = Column(Integer)
+    hours_slept_during_day = Column(Numeric(4, 2), nullable=True)
     short_video_count_estimate = Column(Integer)  # --> Deprecated Column
     diet_notes = Column(Text)
     office_work_notes = Column(Text)

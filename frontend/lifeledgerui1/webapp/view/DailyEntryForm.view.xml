@@ -85,6 +85,9 @@
                                 <Label text="Leisure Screen Time - Mobile Entertainment Only - APPROX" class="sapUiSmallMarginTop" />
                                 <Input value="{form>/entry/short_video_minutes}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" valueState="{form>/fieldState/short_video_minutes/state}" valueStateText="{form>/fieldState/short_video_minutes/text}" />
 
+                                <Label text="Hours Slept During Day" class="sapUiSmallMarginTop" />
+                                <Input value="{form>/entry/hours_slept_during_day}" type="Number" width="300px" enabled="{form>/sectionEnabled/lifestyle}" placeholder="e.g. 1.5" valueState="{form>/fieldState/hours_slept_during_day/state}" valueStateText="{form>/fieldState/hours_slept_during_day/text}" />
+
                                 <Label text="Brush Time" class="sapUiSmallMarginTop" />
                                 <TimePicker value="{form>/entry/brush_time}" valueFormat="HH:mm:ss" displayFormat="HH:mm" width="300px" enabled="{form>/sectionEnabled/lifestyle}" />
 

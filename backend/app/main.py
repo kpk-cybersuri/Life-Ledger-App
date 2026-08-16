@@ -290,6 +290,10 @@ def create_daily_entry(
         raise HTTPException(
             status_code=400, detail="Short video minutes cannot be negative")
 
+    if payload.hours_slept_during_day is not None and not 0 <= payload.hours_slept_during_day <= 24:
+        raise HTTPException(
+            status_code=400, detail="Hours slept during day must be between 0 and 24")
+
     if payload.short_video_count_estimate is not None and payload.short_video_count_estimate < 0:
         raise HTTPException(
             status_code=400, detail="Short video count estimate cannot be negative")
@@ -332,6 +336,7 @@ def create_daily_entry(
         masturbation_count=payload.masturbation_count,
         screen_time_minutes=payload.screen_time_minutes,
         short_video_minutes=payload.short_video_minutes,
+        hours_slept_during_day=payload.hours_slept_during_day,
         short_video_count_estimate=payload.short_video_count_estimate,
         diet_notes=payload.diet_notes,
         office_work_notes=payload.office_work_notes,
@@ -499,6 +504,7 @@ def list_daily_entries(
             DailyEntry.masturbation_count,
             DailyEntry.screen_time_minutes,
             DailyEntry.short_video_minutes,
+            DailyEntry.hours_slept_during_day,
             DailyEntry.short_video_count_estimate,
             DailyEntry.total_expense_amount,
             func.count(func.distinct(DailyLectureLog.lecture_log_id)
@@ -531,6 +537,7 @@ def list_daily_entries(
             DailyEntry.masturbation_count,
             DailyEntry.screen_time_minutes,
             DailyEntry.short_video_minutes,
+            DailyEntry.hours_slept_during_day,
             DailyEntry.short_video_count_estimate,
             DailyEntry.total_expense_amount,
             DailyEntry.diet_notes,
@@ -836,6 +843,7 @@ def get_daily_entry_details(
             "masturbation_count": entry.masturbation_count,
             "screen_time_minutes": entry.screen_time_minutes,
             "short_video_minutes": entry.short_video_minutes,
+            "hours_slept_during_day": entry.hours_slept_during_day,
             "short_video_count_estimate": entry.short_video_count_estimate,
             "total_expense_amount": entry.total_expense_amount,
             "diet_notes": entry.diet_notes,

@@ -123,6 +123,10 @@ sap.ui.define(
               state: "None",
               text: "",
             },
+            hours_slept_during_day: {
+              state: "None",
+              text: "",
+            },
             // short_video_count_estimate: {
             //   state: "None",
             //   text: "",
@@ -180,6 +184,7 @@ sap.ui.define(
             masturbation_count: "",
             screen_time_minutes: "",
             short_video_minutes: "",
+            hours_slept_during_day: "",
             short_video_count_estimate: null,
 
             expense: {
@@ -508,6 +513,7 @@ sap.ui.define(
         this._setFieldState("masturbation_count", "None", "");
         this._setFieldState("screen_time_minutes", "None", "");
         this._setFieldState("short_video_minutes", "None", "");
+        this._setFieldState("hours_slept_during_day", "None", "");
         // this._setFieldState("short_video_count_estimate", "None", "");
       },
 
@@ -584,6 +590,26 @@ sap.ui.define(
             "Short video minutes is required and cannot be negative"
           );
           isValid = false;
+        }
+
+        if (
+          entry.hours_slept_during_day !== "" &&
+          entry.hours_slept_during_day !== null &&
+          entry.hours_slept_during_day !== undefined
+        ) {
+          const hoursSlept = Number(entry.hours_slept_during_day);
+
+          if (isNaN(hoursSlept) || hoursSlept < 0 || hoursSlept > 24) {
+            this._setFieldState(
+              "hours_slept_during_day",
+              "Error",
+              "Hours slept during day must be between 0 and 24"
+            );
+            errorMessages.push(
+              "Hours slept during day must be between 0 and 24"
+            );
+            isValid = false;
+          }
         }
 
         if (
@@ -1722,6 +1748,9 @@ sap.ui.define(
           masturbation_count: this._toIntOrDefault(entry.masturbation_count, 0),
           screen_time_minutes: this._toNumberOrNull(entry.screen_time_minutes),
           short_video_minutes: this._toNumberOrNull(entry.short_video_minutes), 
+          hours_slept_during_day: this._toNumberOrNull(
+            entry.hours_slept_during_day
+          ),
           // short_video_count_estimate: null, // Deprecated Column
           short_video_count_estimate: this._toNumberOrNull(
             entry.short_video_count_estimate

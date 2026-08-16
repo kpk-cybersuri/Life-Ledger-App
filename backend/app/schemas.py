@@ -66,6 +66,7 @@ class DailyEntryCreate(BaseModel):
     masturbation_count: int = Field(default=0, ge=0)
     screen_time_minutes: Optional[int] = Field(default=None, ge=0)
     short_video_minutes: Optional[int] = Field(default=None, ge=0)
+    hours_slept_during_day: Optional[Decimal] = Field(default=None, ge=0, le=24)
     short_video_count_estimate: Optional[int] = Field(default=None, ge=0) # <-- deprecated column/field
     diet_notes: Optional[str] = None
     office_work_notes: Optional[str] = None
@@ -92,6 +93,7 @@ class DailyEntryListItem(BaseModel):
     masturbation_count: int
     screen_time_minutes: Optional[int]
     short_video_minutes: Optional[int]
+    hours_slept_during_day: Optional[Decimal] = None
     # short_video_count_estimate: Optional[int] = None
     self_productivity_score: Optional[int] = None
     office_productivity_score: Optional[int] = None

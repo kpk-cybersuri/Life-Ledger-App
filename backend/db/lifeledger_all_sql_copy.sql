@@ -478,4 +478,43 @@ SET wake_up_time = '10:15:00'
 WHERE user_id = 3
   AND entry_date = '2026-06-18'
   AND entry_id = 10;  
+  
+SELECT
+    de.entry_id,
+    de.entry_date,
+    dll.lecture_id,
+    sl.lecture_title,
+    dll.watched_minutes,
+    dll.progress_percent,
+    dll.completed_today
+FROM daily_entries de
+JOIN daily_lecture_logs dll
+    ON de.entry_id = dll.entry_id
+JOIN study_lectures sl
+    ON dll.lecture_id = sl.lecture_id
+WHERE de.user_id = 2
+  AND de.entry_date = '2026-06-23';
+  
+  
+USE lifeledger_db_1;
+
+describe deadline_targets;  
+
+describe daily_entries;
+
+ALTER TABLE daily_entries
+    ADD COLUMN brush_time TIME NULL,
+    ADD COLUMN breakfast_time TIME NULL,
+    ADD COLUMN lunch_time TIME NULL,
+    ADD COLUMN dinner_time TIME NULL,
+    ADD COLUMN personal_goals_notes TEXT NULL,
+    ADD COLUMN browser_daily_analytics_id BIGINT NULL;
+
+ALTER TABLE deadline_targets
+    ADD COLUMN deadline_type VARCHAR(30) NOT NULL DEFAULT 'OTHER';
+    
+    
+ALTER TABLE daily_entries
+    ADD COLUMN hours_slept_during_day DECIMAL(4, 2) NULL;
+
 
