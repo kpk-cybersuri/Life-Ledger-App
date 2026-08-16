@@ -18,7 +18,7 @@
 
                 <Text text="Click a row to view full details." class="sapUiSmallMarginBottom" />
 
-                <Table id="dailyEntriesTable" items="{list>/entries}" width="100%" growing="true" growingThreshold="20">
+                <Table id="dailyEntriesTable" items="{list>/entries}" width="100%" growing="true" growingThreshold="20" itemPress=".onEntryPress">
 
                     <columns>
                         <Column>
@@ -63,7 +63,7 @@
                     </columns>
 
                     <items>
-                        <ColumnListItem type="Navigation" press=".onEntryPress">
+                        <ColumnListItem type="Navigation">
                             <cells>
                                 <Text text="{list>entry_date}" />
                                 <Text text="{list>day_of_week}" />

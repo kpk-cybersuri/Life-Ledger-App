@@ -79,7 +79,8 @@ sap.ui.define(
       },
 
       onEntryPress: function (event) {
-        const context = event.getSource().getBindingContext("list");
+        const listItem = event.getParameter("listItem") || event.getSource();
+        const context = listItem.getBindingContext("list");
 
         if (!context) {
           MessageBox.error("Could not read selected row");

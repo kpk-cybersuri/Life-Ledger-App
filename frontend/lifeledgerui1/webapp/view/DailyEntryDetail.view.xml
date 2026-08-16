@@ -61,7 +61,7 @@
                             <Text text="{= 'MSB: ' + ${detail>/entry/masturbation_count} }" />
                             <Text text="{= 'Mobile Screen Time: ' + ${detail>/entry/screen_time_minutes} }" />
                             <Text text="{= 'Mobile Leisure Screen Time: ' + ${detail>/entry/short_video_minutes} }" />
-                            <Text text="{= 'Hours Slept During Day: ' + (${detail>/entry/hours_slept_during_day} == null ? '-' : ${detail>/entry/hours_slept_during_day}) }" />
+                            <ObjectStatus title="Hours Slept During Day" text="{detail>/entry/hours_slept_during_day}" />
                             <Text text="{= 'Total Expense Amount: ' + ${detail>/entry/total_expense_amount} }" />
                             <Text text="{= 'Browser Analytics ID: ' + ${detail>/entry/browser_daily_analytics_id} }" />
                         </VBox>

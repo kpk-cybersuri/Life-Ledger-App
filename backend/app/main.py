@@ -4,6 +4,7 @@ from decimal import Decimal
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -465,6 +466,21 @@ def create_daily_entry(
 
     try:
         db.commit()
+    except IntegrityError as e:
+        db.rollback()
+
+        database_error_args = getattr(e.orig, "args", ())
+        mysql_error_code = database_error_args[0] if database_error_args else None
+        if mysql_error_code == 1062:
+            raise HTTPException(
+                status_code=409,
+                detail="Daily entry already exists for this date"
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Database constraint prevented creating the daily entry"
+        )
     except HTTPException:
         db.rollback()
         raise

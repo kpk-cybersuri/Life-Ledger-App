@@ -11,7 +11,8 @@ from sqlalchemy import (
     TIMESTAMP,
     ForeignKey,
     Enum,
-    DateTime
+    DateTime,
+    UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -48,6 +49,9 @@ class Location(Base):
 
 class DailyEntry(Base):
     __tablename__ = "daily_entries"
+    __table_args__ = (
+        UniqueConstraint("user_id", "entry_date", name="uq_user_entry_date"),
+    )
 
     entry_id = Column(BigInteger, primary_key=True, autoincrement=True)
     user_id = Column(BigInteger, ForeignKey("users.user_id"), nullable=False)
